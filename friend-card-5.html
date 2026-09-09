@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>フレンド募集カード メーカー</title>
+<style>
+  :root{--ink:#18202B;--ink-soft:#5A6672;--line:#D6DBE1;--bg:#EAEEF2;--field:#FFFFFF;--focus:#1F5F8B;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium",sans-serif;
+    line-height:1.6;-webkit-text-size-adjust:100%;}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+  header h1{font-size:20px;margin:0 0 4px;letter-spacing:.02em}
+  header p{margin:0 0 20px;font-size:13px;color:var(--ink-soft)}
+
+  .stage{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .canvasbox{max-width:100%;margin:0 auto}
+  canvas{width:100%;height:auto;display:block;border-radius:4px;touch-action:none}
+  .stage p{margin:8px 2px 0;font-size:12px;color:var(--ink-soft)}
+
+  .actions{display:flex;gap:10px;margin-bottom:28px}
+  button{font:inherit;font-size:15px;font-weight:600;border-radius:8px;border:1px solid transparent;padding:13px 16px;cursor:pointer}
+  .save{flex:1;background:var(--focus);color:#fff}
+  .save:active{background:#17486a}
+  .ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+  fieldset{border:none;border-top:1px solid var(--line);margin:0 0 22px;padding:18px 0 0}
+  legend{padding:0;font-size:13px;font-weight:700;color:var(--ink-soft)}
+  .row{margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+  .count{float:right;font-weight:400;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;background:var(--field);
+    border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+  textarea{min-height:150px;line-height:1.5;resize:vertical}
+  textarea.short{min-height:80px}
+  input[type=range]{width:100%;accent-color:var(--focus)}
+  input[type=file]{font-size:13px;width:100%}
+  .two{display:flex;gap:10px}
+  .two>div{flex:1}
+  .hint{font-size:12px;color:var(--ink-soft);margin:6px 0 0}
+
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .swatch{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:8px 11px;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .swatch i{width:18px;height:18px;border-radius:50%;display:block;flex:none;border:1px solid rgba(0,0,0,.12)}
+  .swatch[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pats{display:flex;gap:8px}
+  .pat{flex:1;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}
+  .pat[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .q{margin-bottom:16px}
+  .q b{display:block;font-size:14px;margin-bottom:7px;font-weight:700}
+  .opts{display:flex;flex-wrap:wrap;gap:7px}
+  .opt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:500}
+  .opt[aria-pressed=true]{background:var(--focus);color:#fff;border-color:var(--focus)}
+  .result{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:12px}
+  .result strong{font-size:18px}
+  .result span{display:block;font-size:13px;color:var(--ink-soft);margin-top:3px}
+
+  .note{font-size:12.5px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);
+    border-left:3px solid #C2822F;border-radius:6px;padding:11px 13px;margin-bottom:24px}
+  .ok{font-size:13px;color:#1F5F8B;font-weight:600;margin:8px 0 0;min-height:20px}
+
+  dialog{border:none;border-radius:12px;padding:16px;max-width:92vw;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  dialog img{width:100%;max-height:56vh;object-fit:contain;display:block;border-radius:6px;margin-bottom:12px}
+  dialog p{margin:0 0 12px;font-size:13px;color:var(--ink-soft)}
+  dialog::backdrop{background:rgba(24,32,43,.6)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>フレンド募集カード メーカー</h1>
+    <p>入力すると下のカードがその場で変わります。空欄の項目はカードに出ません。</p>
+  </header>
+
+  <div class="stage">
+    <div class="canvasbox" id="canvasbox"><canvas id="cv" width="1920" height="1080" aria-label="カードのプレビュー"></canvas></div>
+    <p>背景写真は、カードの上を1本指でドラッグして移動、2本指のピンチで拡大縮小できます。</p>
+  </div>
+  <div class="actions">
+    <button class="save" id="save">画像を保存</button>
+    <button class="ghost" id="clear">入力を消す</button>
+  </div>
+
+  <p class="note">IDやSNSアカウントを載せたカードは、投稿すると誰でも見られる状態になります。公開する範囲を決めてから保存してください。</p>
+
+  <fieldset>
+    <legend>カードの形</legend>
+    <div class="pats" id="sizes">
+      <button class="pat" data-size="wide">横長 16:9</button>
+      <button class="pat" data-size="square">正方形</button>
+      <button class="pat" data-size="tall">縦長 9:16</button>
+    </div>
+    <p class="hint">横長はXのタイムライン向き、正方形はInstagram、縦長はストーリー向きです。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>基本</legend>
+    <div class="row">
+      <label for="nick">ニックネーム<span class="count" id="c-nick"></span></label>
+      <input type="text" id="nick" maxlength="12" data-max="12">
+    </div>
+    <div class="row">
+      <label for="game">ゲーム名<span class="count" id="c-game"></span></label>
+      <input type="text" id="game" maxlength="20" data-max="20" list="games">
+      <datalist id="games">
+        <option value="原神"><option value="崩壊：スターレイル"><option value="モンスターハンターワイルズ">
+        <option value="あつまれ どうぶつの森"><option value="Apex Legends"><option value="ファイナルファンタジーXIV">
+      </datalist>
+    </div>
+    <div class="row">
+      <label for="uid">フレンドID・UID<span class="count" id="c-uid"></span></label>
+      <input type="text" id="uid" maxlength="24" data-max="24" inputmode="latin">
+    </div>
+    <div class="row">
+      <label for="server">サーバー・地域<span class="count" id="c-server"></span></label>
+      <input type="text" id="server" maxlength="14" data-max="14">
+    </div>
+    <div class="row">
+      <label for="icon">アイコン画像</label>
+      <input type="file" id="icon" accept="image/*">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>紹介</legend>
+    <div class="row">
+      <label for="recruit">募集タイプ</label>
+      <select id="recruit">
+        <option value="">表示しない</option>
+        <option>一緒に遊びたい</option><option>交流少なめでOK</option>
+        <option>訪問歓迎</option><option>見学だけでもOK</option>
+      </select>
+    </div>
+    <div class="two">
+      <div class="row">
+        <label for="years">プレイ歴</label>
+        <select id="years"><option value="">表示しない</option><option>1年未満</option><option>1〜2年</option><option>3年以上</option></select>
+      </div>
+      <div class="row">
+        <label for="time">時間帯</label>
+        <select id="time"><option value="">表示しない</option><option>朝ログイン</option><option>夜ログイン</option><option>不定期</option></select>
+      </div>
+    </div>
+    <div class="row">
+      <label for="voice">ボイスチャット</label>
+      <select id="voice"><option value="">表示しない</option><option>VCあり</option><option>VCなし</option><option>VCどちらでも</option></select>
+    </div>
+    <div class="row">
+      <label for="oshi">好きなこと・推しポイント<span class="count" id="c-oshi"></span></label>
+      <textarea class="short" id="oshi" maxlength="40" data-max="40"></textarea>
+    </div>
+    <div class="row">
+      <label for="msg">ひとこと<span class="count" id="c-msg"></span></label>
+      <textarea class="short" id="msg" maxlength="70" data-max="70"></textarea>
+      <p class="hint">改行するとカードでもそのまま行が変わります。</p>
+    </div>
+    <div class="row">
+      <label for="sns">SNSアカウント<span class="count" id="c-sns"></span></label>
+      <input type="text" id="sns" maxlength="20" data-max="20">
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>プレイスタイル診断</legend>
+    <div id="quiz"></div>
+    <div class="result" id="qresult" hidden>
+      <strong id="qtitle"></strong>
+      <span id="qdesc"></span>
+    </div>
+    <button class="ghost" id="qreset">診断をやり直す</button>
+    <p class="hint">4問すべてに答えると称号が決まり、カードのニックネームの下に入ります。</p>
+  </fieldset>
+
+  <fieldset>
+    <legend>背景写真</legend>
+    <div class="row">
+      <label for="bg">写真を選ぶ（自分で撮ったスクショなど）</label>
+      <input type="file" id="bg" accept="image/*">
+    </div>
+    <div id="bgrow" hidden>
+      <div class="row">
+        <label for="zoom">写真の拡大<span class="count" id="c-zoom"></span></label>
+        <input type="range" id="zoom" min="100" max="300" value="100">
+      </div>
+      <div class="row">
+        <label for="dim">写真を暗くする<span class="count" id="c-dim"></span></label>
+        <input type="range" id="dim" min="0" max="85" value="45">
+      </div>
+      <button class="ghost" id="rmbg">写真を外す</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>見た目</legend>
+    <div class="row">
+      <label>テーマカラー</label>
+      <div class="swatches" id="swatches"></div>
+    </div>
+    <div class="row" id="patrow">
+      <label>背景パターン</label>
+      <div class="pats" id="pats">
+        <button class="pat" data-pat="plain">無地</button>
+        <button class="pat" data-pat="dots">ドット</button>
+        <button class="pat" data-pat="grad">グラデ</button>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>投稿用テキスト</legend>
+    <div class="row">
+      <label for="share">入力内容から自動で作られます。直接書き換えてもOKです。</label>
+      <textarea id="share"></textarea>
+    </div>
+    <div class="actions" style="margin-bottom:0">
+      <button class="save" id="copy">テキストをコピー</button>
+      <button class="ghost" id="regen">作り直す</button>
+    </div>
+    <p class="ok" id="copyok"></p>
+  </fieldset>
+</div>
+
+<dialog id="dlg">
+  <img id="out" alt="生成されたカード">
+  <p>画像を長押しして保存するか、下のボタンからダウンロードしてください。</p>
+  <div class="actions">
+    <a id="dl" download="friend-card.png" style="flex:1"><button class="save" style="width:100%">ダウンロード</button></a>
+    <button class="ghost" id="close">閉じる</button>
+  </div>
+</dialog>
+
+<script>
+const THEMES = [
+  {name:'風の街',   band:'#3B8B79', band2:'#276458', accent:'#D8EF9C', onAccent:'#1B2A0C'},
+  {name:'黄金の港', band:'#B44E2C', band2:'#83321A', accent:'#F7CE5C', onAccent:'#3A2500'},
+  {name:'雷の島',   band:'#5B3F9E', band2:'#3B2870', accent:'#F5BFE0', onAccent:'#3A0E2A'},
+  {name:'草の学院', band:'#2E7D5C', band2:'#1B5540', accent:'#E8D46B', onAccent:'#2A2405'},
+  {name:'水の都',   band:'#2E5D9E', band2:'#1C3D70', accent:'#AEE2F2', onAccent:'#062A3A'},
+  {name:'炎の谷',   band:'#A83A1E', band2:'#78240E', accent:'#FBAF4A', onAccent:'#3A1B00'},
+  {name:'氷の国',   band:'#43648A', band2:'#2C4460', accent:'#D2ECF8', onAccent:'#0B2434'}
+];
+const NONE={name:'なし',band:null,band2:null,accent:'#FFFFFF',onAccent:'#18202B'};
+const SIZES={wide:{w:1920,h:1080},square:{w:1080,h:1080},tall:{w:1080,h:1920}};
+
+const QUIZ=[
+  {q:'ログインしたら、まず何をする？',a:['マップを歩き回る','素材集めと強化','家や見た目を整える','フレンドと合流']},
+  {q:'新しいコンテンツが来たら？',a:['とりあえず突っ込む','攻略を読んでから','のんびり後で','誰かと一緒に']},
+  {q:'一番うれしい瞬間は？',a:['知らない景色を見つけた','強敵を倒せた','配置がキマった','褒めてもらえた']},
+  {q:'遊ぶペースは？',a:['気の向くまま','毎日コツコツ','イベント時に集中','相手に合わせる']}
+];
+const TITLES=[
+  {t:'気ままな探索者',d:'目的地より寄り道。歩いているだけで楽しいタイプ。'},
+  {t:'堅実な育成派',d:'積み上げが好き。準備を整えてから挑むタイプ。'},
+  {t:'こだわりの内装派',d:'見た目と配置に全力。世界観を作り込むタイプ。'},
+  {t:'わいわい交流派',d:'誰かと遊ぶのが一番。人がいると輝くタイプ。'}
+];
+
+const PAPER='#F6F4EF', PAPER_LINE='#DCD6C9', TEXT='#1D242E', TEXT_SOFT='#6A7079';
+const F='"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif';
+const MONO='"SF Mono",Menlo,"Courier New",monospace';
+const KEY='friendcard.v1';
+
+let W=1920, H=1080;
+
+const state={nick:'ゆき',game:'原神',uid:'800000000',server:'Asia',recruit:'訪問歓迎',
+  years:'1〜2年',time:'夜ログイン',voice:'VCなし',oshi:'家の飾りつけを延々やってます',
+  msg:'まったり遊べる人だとうれしいです。無言参加もOK！',sns:'@example',
+  theme:0,pat:'grad',size:'wide',title:'',answers:[null,null,null,null],
+  img:null,bg:null,dim:45,zoom:100,bgX:0,bgY:0};
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+
+/* ---------- storage ---------- */
+const SAVED=['nick','game','uid','server','recruit','years','time','voice','oshi','msg','sns','theme','pat','size','title','answers'];
+function store(){
+  try{
+    const o={}; for(const k of SAVED) o[k]=state[k];
+    localStorage.setItem(KEY,JSON.stringify(o));
+  }catch(e){/* プレビュー環境などで保存できない場合は何もしない */}
+}
+function restore(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(!raw) return;
+    const o=JSON.parse(raw);
+    for(const k of SAVED) if(o[k]!==undefined) state[k]=o[k];
+  }catch(e){}
+}
+
+/* ---------- canvas helpers ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function setF(size,weight,fam){ctx.font=(weight?weight+' ':'')+size+'px '+(fam||F);}
+function wrap(text,maxW){
+  const out=[];let line='';
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;}
+    else line+=ch;
+  }
+  if(line)out.push(line);
+  return out;
+}
+function lines(text,maxW){
+  const out=[];
+  for(const para of String(text).split('\n')){
+    if(para==='') { out.push(''); continue; }
+    for(const l of wrap(para,maxW)) out.push(l);
+  }
+  return out;
+}
+function cover(img){
+  const s=Math.max(W/img.width,H/img.height)*(state.zoom/100);
+  const w=img.width*s, h=img.height*s;
+  ctx.drawImage(img,(W-w)/2+state.bgX,(H-h)/2+state.bgY,w,h);
+}
+function shadowOn(){ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=20;ctx.shadowOffsetY=2;}
+function shadowOff(){ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;}
+function pill(text,x,y,size,bg,fg,align){
+  setF(size,'700');
+  const w=ctx.measureText(text).width+size*1.5, h=size*1.9;
+  const left=align==='center'?x-w/2:x;
+  rr(left,y-h*0.72,w,h,h/2); ctx.fillStyle=bg; ctx.fill();
+  ctx.fillStyle=fg; ctx.textAlign='left'; ctx.fillText(text,left+size*0.75,y);
+  return h;
+}
+
+/* ---------- draw ---------- */
+function draw(){
+  const none=state.theme<0;
+  const t=none?NONE:THEMES[state.theme];
+  const hasBg=!!state.bg;
+  ctx.clearRect(0,0,W,H);
+  shadowOff();
+
+  if(hasBg){
+    cover(state.bg);
+    if(state.dim>0){ ctx.fillStyle='rgba(0,0,0,'+(state.dim/100)+')'; ctx.fillRect(0,0,W,H); }
+  } else {
+    ctx.fillStyle=PAPER; ctx.fillRect(0,0,W,H);
+  }
+
+  const ctxv={none,t,hasBg,
+    lightText: hasBg||!none,
+    T_MAIN: hasBg?'#FFFFFF':TEXT,
+    T_SOFT: hasBg?'rgba(255,255,255,.82)':TEXT_SOFT,
+    PILL_BG: hasBg?'rgba(255,255,255,.16)':'#fff',
+    PILL_LINE: hasBg?'rgba(255,255,255,.5)':PAPER_LINE};
+
+  if(state.size==='wide') drawWide(ctxv); else drawStack(ctxv);
+  shadowOff();
+  ctx.textAlign='left';
+}
+
+function band(t,x,y,w,h){
+  ctx.save();
+  if(state.bg) ctx.globalAlpha=.55;
+  if(state.pat==='grad'){
+    const g=ctx.createLinearGradient(x,y,x+w,y+h);
+    g.addColorStop(0,t.band); g.addColorStop(1,t.band2);
+    ctx.fillStyle=g;
+  } else ctx.fillStyle=t.band;
+  ctx.fillRect(x,y,w,h);
+  ctx.restore();
+  if(state.pat==='dots'){
+    ctx.fillStyle='rgba(255,255,255,.07)';
+    for(let yy=y+40;yy<y+h;yy+=52) for(let xx=x+40;xx<x+w;xx+=52){ctx.beginPath();ctx.arc(xx,yy,5,0,7);ctx.fill();}
+  }
+}
+
+function drawWide(v){
+  const t=v.t, BAND=760;
+  if(!v.none){ band(t,0,0,BAND,H); ctx.fillStyle=t.accent; ctx.fillRect(BAND,0,10,H); }
+  if(v.none&&v.hasBg) shadowOn();
+
+  const L_MAIN=v.lightText?'#FFFFFF':TEXT, L_SOFT=v.lightText?'rgba(255,255,255,.84)':TEXT_SOFT;
+  ctx.textAlign='center';
+  const cx=BAND/2, r=110;
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx,240,r,0,7); ctx.closePath();
+  ctx.fillStyle=v.lightText?'rgba(255,255,255,.14)':'rgba(0,0,0,.06)'; ctx.fill();
+  if(state.img){ ctx.clip(); ctx.drawImage(state.img,cx-r,240-r,r*2,r*2); }
+  ctx.restore();
+  ctx.strokeStyle=v.none&&!v.hasBg?PAPER_LINE:t.accent; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.arc(cx,240,r,0,7); ctx.stroke();
+  if(!state.img){ ctx.fillStyle=v.lightText?'rgba(255,255,255,.55)':'rgba(0,0,0,.3)'; setF(34,'600'); ctx.fillText('ICON',cx,254); }
+
+  let y=430;
+  ctx.fillStyle=L_MAIN; setF(state.nick.length>8?58:70,'700');
+  ctx.fillText(state.nick||'ニックネーム',cx,y); y+=56;
+  if(state.title){ pill(state.title,cx,y+14,30,t.accent,t.onAccent,'center'); y+=76; ctx.textAlign='center'; }
+  if(state.game){ ctx.fillStyle=L_SOFT; setF(36,'500'); ctx.fillText(state.game,cx,y+18); y+=58; }
+
+  if(state.uid){
+    y+=20;
+    rr(110,y,BAND-220,92,10);
+    ctx.fillStyle=v.lightText?'rgba(255,255,255,.15)':'rgba(0,0,0,.05)'; ctx.fill();
+    ctx.textAlign='center';
+    ctx.fillStyle=v.lightText?'rgba(255,255,255,.62)':TEXT_SOFT; setF(24,'600'); ctx.fillText('ID',cx,y+32);
+    ctx.fillStyle=L_MAIN; setF(42,'600',MONO); ctx.fillText(state.uid,cx,y+74);
+    y+=126;
+  }
+  if(state.server){ ctx.fillStyle=L_SOFT; setF(34,'500'); ctx.textAlign='center'; ctx.fillText(state.server,cx,y+22); }
+
+  body(v,830,150,W-830-90,58,{badge:44,tag:32,oshi:42,msg:40,sns:32});
+}
+
+function drawStack(v){
+  const t=v.t, tall=state.size==='tall', BH=tall?820:560;
+  if(!v.none){ band(t,0,0,W,BH); ctx.fillStyle=t.accent; ctx.fillRect(0,BH,W,8); }
+  if(v.none&&v.hasBg) shadowOn();
+
+  const L_MAIN=v.lightText?'#FFFFFF':TEXT, L_SOFT=v.lightText?'rgba(255,255,255,.84)':TEXT_SOFT;
+  const r=tall?130:105, icx=tall?W/2:190, icy=tall?260:190;
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(icx,icy,r,0,7); ctx.closePath();
+  ctx.fillStyle=v.lightText?'rgba(255,255,255,.14)':'rgba(0,0,0,.06)'; ctx.fill();
+  if(state.img){ ctx.clip(); ctx.drawImage(state.img,icx-r,icy-r,r*2,r*2); }
+  ctx.restore();
+  ctx.strokeStyle=v.none&&!v.hasBg?PAPER_LINE:t.accent; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.arc(icx,icy,r,0,7); ctx.stroke();
+  if(!state.img){ ctx.textAlign='center'; ctx.fillStyle=v.lightText?'rgba(255,255,255,.55)':'rgba(0,0,0,.3)'; setF(30,'600'); ctx.fillText('ICON',icx,icy+11); }
+
+  const tx=tall?W/2:340, al=tall?'center':'left';
+  ctx.textAlign=al;
+  let y=tall?480:165;
+  ctx.fillStyle=L_MAIN; setF(state.nick.length>8?52:62,'700');
+  ctx.fillText(state.nick||'ニックネーム',tx,y); y+=50;
+  if(state.title){ pill(state.title,tx,y+16,28,t.accent,t.onAccent,tall?'center':'left'); ctx.textAlign=al; y+=72; }
+  if(state.game){ ctx.fillStyle=L_SOFT; setF(32,'500'); ctx.fillText(state.game,tx,y+20); y+=50; }
+  if(state.server){ ctx.fillStyle=L_SOFT; setF(28,'500'); ctx.fillText(state.server,tx,y+18); }
+
+  if(state.uid){
+    const by=BH-130;
+    rr(60,by,W-120,92,10);
+    ctx.fillStyle=v.lightText?'rgba(255,255,255,.15)':'rgba(0,0,0,.05)'; ctx.fill();
+    ctx.textAlign='left'; ctx.fillStyle=v.lightText?'rgba(255,255,255,.62)':TEXT_SOFT; setF(26,'600');
+    ctx.fillText('ID',100,by+58);
+    ctx.textAlign='right'; ctx.fillStyle=L_MAIN; setF(40,'600',MONO);
+    ctx.fillText(state.uid,W-100,by+60);
+  }
+
+  body(v,70,BH+120,W-140,54,{badge:38,tag:28,oshi:36,msg:34,sns:28});
+}
+
+function body(v,px,py,pw,lh,fs){
+  const t=v.t;
+  ctx.textAlign='left';
+  if(state.recruit){
+    py+=pill(state.recruit,px,py,fs.badge,t.accent,t.onAccent,'left')*0.55+58;
+  }
+  const tags=[state.years,state.time,state.voice].filter(Boolean);
+  if(tags.length){
+    let tx=px; setF(fs.tag,'600');
+    for(const tag of tags){
+      const w=ctx.measureText(tag).width+40;
+      if(tx+w>px+pw){ tx=px; py+=fs.tag*2.3; }
+      rr(tx,py-fs.tag*1.3,w,fs.tag*1.95,fs.tag); ctx.fillStyle=v.PILL_BG; ctx.fill();
+      ctx.strokeStyle=v.PILL_LINE; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=v.T_MAIN; ctx.fillText(tag,tx+20,py);
+      tx+=w+14;
+    }
+    py+=fs.tag*3;
+  }
+  if(state.oshi){
+    setF(fs.oshi,'600');
+    ctx.fillStyle=v.hasBg||v.none?t.accent:t.band; ctx.fillRect(px,py-fs.oshi*0.76,fs.oshi*0.62,fs.oshi*0.62);
+    ctx.fillStyle=v.T_MAIN;
+    for(const line of lines(state.oshi,pw-fs.oshi)){ if(line) ctx.fillText(line,px+fs.oshi,py); py+=lh; }
+    py+=lh*0.55;
+  }
+  if(state.msg){
+    setF(fs.msg,'400');
+    const ls=lines(state.msg,pw-40);
+    ctx.fillStyle=v.none&&!v.hasBg?'#B9BFC6':t.accent; ctx.fillRect(px,py-fs.msg*1.1,6,ls.length*lh);
+    ctx.fillStyle=v.T_SOFT;
+    for(const line of ls){ if(line) ctx.fillText(line,px+34,py); py+=lh; }
+  }
+  if(state.sns){
+    ctx.textAlign='right'; setF(fs.sns,'500'); ctx.fillStyle=v.T_SOFT;
+    ctx.fillText(state.sns,W-70,H-70);
+    ctx.textAlign='left';
+  }
+}
+
+/* ---------- share text ---------- */
+function buildShare(){
+  const head=[state.nick,state.title].filter(Boolean).join('｜');
+  const lines=[];
+  if(head) lines.push(head);
+  const sub=[state.game,state.server].filter(Boolean).join(' / ');
+  if(sub) lines.push(sub);
+  if(state.uid) lines.push('ID: '+state.uid);
+  const tg=[state.recruit,state.years,state.time,state.voice].filter(Boolean).join(' / ');
+  if(tg) lines.push(tg);
+  if(state.oshi) lines.push(state.oshi);
+  if(state.msg) lines.push(state.msg);
+  const tags=['#フレンド募集'];
+  if(state.game) tags.push('#'+state.game.replace(/[\s:：]/g,''));
+  lines.push('',tags.join(' '));
+  return lines.join('\n');
+}
+const shareBox=document.getElementById('share'), copyok=document.getElementById('copyok');
+let shareEdited=false;
+function refreshShare(force){
+  if(shareEdited&&!force) return;
+  shareBox.value=buildShare();
+  if(force) shareEdited=false;
+}
+shareBox.addEventListener('input',()=>{shareEdited=true;});
+document.getElementById('regen').onclick=()=>{ refreshShare(true); copyok.textContent='入力内容から作り直しました'; };
+document.getElementById('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(shareBox.value);
+    copyok.textContent='コピーしました';
+  }catch(e){
+    shareBox.select(); shareBox.setSelectionRange(0,99999);
+    copyok.textContent='コピーできない場合は、選択された文字を長押しでコピーしてください';
+  }
+  setTimeout(()=>copyok.textContent='',3000);
+};
+
+/* ---------- form wiring ---------- */
+const ids=['nick','game','uid','server','recruit','years','time','voice','oshi','msg','sns'];
+function count(el){
+  const c=document.getElementById('c-'+el.id);
+  if(c&&el.dataset.max) c.textContent=el.value.length+' / '+el.dataset.max;
+}
+function update(){ draw(); refreshShare(); store(); }
+
+restore();
+for(const id of ids){
+  const el=document.getElementById(id);
+  el.value=state[id]||'';
+  el.addEventListener('input',()=>{ state[id]=el.value; count(el); update(); });
+  count(el);
+}
+
+/* size */
+const sizeBtns=[...document.querySelectorAll('#sizes .pat')];
+function pickSize(k){
+  state.size=k;
+  const s=SIZES[k]; W=s.w; H=s.h; cv.width=W; cv.height=H;
+  document.getElementById('canvasbox').style.maxWidth = k==='tall'?'54%':(k==='square'?'76%':'100%');
+  sizeBtns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===k));
+  state.bgX=0; state.bgY=0;
+  update();
+}
+sizeBtns.forEach(b=>b.onclick=()=>pickSize(b.dataset.size));
+
+/* theme */
+const sw=document.getElementById('swatches'), patrow=document.getElementById('patrow');
+function pickTheme(i){
+  state.theme=i;
+  [...sw.children].forEach(c=>c.setAttribute('aria-pressed',+c.dataset.i===i));
+  patrow.hidden=i<0;
+  update();
+}
+const bNone=document.createElement('button');
+bNone.className='swatch'; bNone.dataset.i=-1;
+bNone.innerHTML='<i style="background:repeating-linear-gradient(45deg,#fff,#fff 4px,#D6DBE1 4px,#D6DBE1 8px)"></i>なし（写真だけ）';
+bNone.onclick=()=>pickTheme(-1);
+sw.appendChild(bNone);
+THEMES.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='swatch'; b.dataset.i=i;
+  b.innerHTML='<i style="background:'+t.band+'"></i>'+t.name;
+  b.setAttribute('aria-label','テーマ '+t.name);
+  b.onclick=()=>pickTheme(i);
+  sw.appendChild(b);
+});
+
+const pats=[...document.querySelectorAll('#pats .pat')];
+pats.forEach(b=>{
+  b.onclick=()=>{ state.pat=b.dataset.pat; pats.forEach(x=>x.setAttribute('aria-pressed',x===b)); update(); };
+});
+function syncPat(){ pats.forEach(b=>b.setAttribute('aria-pressed',b.dataset.pat===state.pat)); }
+
+/* quiz */
+const quizBox=document.getElementById('quiz');
+QUIZ.forEach((q,qi)=>{
+  const d=document.createElement('div'); d.className='q';
+  d.innerHTML='<b>'+(qi+1)+'. '+q.q+'</b>';
+  const o=document.createElement('div'); o.className='opts';
+  q.a.forEach((a,ai)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=a; b.dataset.q=qi; b.dataset.a=ai;
+    b.onclick=()=>{ state.answers[qi]=ai; syncQuiz(); update(); };
+    o.appendChild(b);
+  });
+  d.appendChild(o); quizBox.appendChild(d);
+});
+function syncQuiz(){
+  document.querySelectorAll('.opt').forEach(b=>
+    b.setAttribute('aria-pressed', state.answers[+b.dataset.q]===+b.dataset.a));
+  const done=state.answers.every(a=>a!==null);
+  const res=document.getElementById('qresult');
+  if(done){
+    const c=[0,0,0,0];
+    state.answers.forEach(a=>c[a]++);
+    const top=c.indexOf(Math.max(...c));
+    state.title=TITLES[top].t;
+    document.getElementById('qtitle').textContent=TITLES[top].t;
+    document.getElementById('qdesc').textContent=TITLES[top].d;
+    res.hidden=false;
+  } else {
+    state.title=''; res.hidden=true;
+  }
+}
+document.getElementById('qreset').onclick=()=>{
+  state.answers=[null,null,null,null]; syncQuiz(); update();
+};
+
+/* icon */
+document.getElementById('icon').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ state.img=squareCrop(img); draw(); };
+  img.src=URL.createObjectURL(f);
+});
+function squareCrop(img){
+  const s=Math.min(img.width,img.height);
+  const c=document.createElement('canvas'); c.width=c.height=s;
+  c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,s,s);
+  return c;
+}
+
+/* background photo */
+const bgrow=document.getElementById('bgrow'), zoom=document.getElementById('zoom'), dim=document.getElementById('dim');
+function syncBg(){
+  document.getElementById('c-zoom').textContent=state.zoom+'%';
+  document.getElementById('c-dim').textContent=state.dim+'%';
+}
+document.getElementById('bg').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{ state.bg=img; state.zoom=100; state.bgX=0; state.bgY=0;
+    zoom.value=100; bgrow.hidden=false; syncBg(); draw(); };
+  img.src=URL.createObjectURL(f);
+});
+zoom.addEventListener('input',()=>{ state.zoom=+zoom.value; syncBg(); draw(); });
+dim.addEventListener('input',()=>{ state.dim=+dim.value; syncBg(); draw(); });
+document.getElementById('rmbg').onclick=()=>{
+  state.bg=null; bgrow.hidden=true; document.getElementById('bg').value=''; draw();
+};
+
+/* drag & pinch */
+let drag=null, pinch=null;
+const pts=new Map();
+function pos(e){
+  const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height)};
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+cv.addEventListener('pointerdown',e=>{
+  if(!state.bg) return;
+  cv.setPointerCapture(e.pointerId);
+  const p=pos(e); pts.set(e.pointerId,p);
+  if(pts.size===1) drag={x:p.x,y:p.y,ox:state.bgX,oy:state.bgY};
+  else if(pts.size===2){
+    const [a,b]=[...pts.values()], m=mid(a,b);
+    drag=null;
+    pinch={d:dist(a,b),zoom:state.zoom,mx:m.x,my:m.y,ox:state.bgX,oy:state.bgY};
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)) return;
+  e.preventDefault();
+  const p=pos(e); pts.set(e.pointerId,p);
+  if(pinch&&pts.size>=2){
+    const [a,b]=[...pts.values()];
+    const k=dist(a,b)/pinch.d, m=mid(a,b);
+    state.zoom=Math.round(Math.min(300,Math.max(100,pinch.zoom*k)));
+    state.bgX=pinch.ox+(m.x-pinch.mx); state.bgY=pinch.oy+(m.y-pinch.my);
+    zoom.value=state.zoom; syncBg(); draw();
+    return;
+  }
+  if(!drag) return;
+  state.bgX=drag.ox+(p.x-drag.x); state.bgY=drag.oy+(p.y-drag.y);
+  draw();
+});
+function endPt(e){
+  pts.delete(e.pointerId);
+  pinch=null; drag=null;
+  if(pts.size===1){ const [p]=[...pts.values()]; drag={x:p.x,y:p.y,ox:state.bgX,oy:state.bgY}; }
+}
+cv.addEventListener('pointerup',endPt);
+cv.addEventListener('pointercancel',endPt);
+
+/* save */
+const dlg=document.getElementById('dlg');
+document.getElementById('save').onclick=()=>{
+  const url=cv.toDataURL('image/png');
+  document.getElementById('out').src=url;
+  document.getElementById('dl').href=url;
+  dlg.showModal();
+};
+document.getElementById('close').onclick=()=>dlg.close();
+document.getElementById('clear').onclick=()=>{
+  for(const id of ids){ const el=document.getElementById(id); el.value=''; state[id]=''; count(el); }
+  state.img=null; document.getElementById('icon').value='';
+  state.answers=[null,null,null,null]; syncQuiz();
+  shareEdited=false;
+  update();
+};
+
+/* init */
+syncPat(); syncQuiz(); syncBg();
+pickSize(state.size);
+</script>
+</body>
+</html>
