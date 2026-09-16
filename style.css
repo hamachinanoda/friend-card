@@ -1,0 +1,40 @@
+:root{
+  --ink:#18202B; --ink-soft:#5A6672; --line:#D6DBE1; --bg:#EAEEF2;
+  --field:#FFFFFF; --focus:#1F5F8B; --paper:#F6F4EF;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic Medium",sans-serif;
+  line-height:1.75;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px 60px}
+header.site{background:#fff;border-bottom:1px solid var(--line);margin-bottom:8px}
+header.site .in{max-width:720px;margin:0 auto;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header.site a.brand{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px}
+nav.top{display:flex;gap:14px;flex-wrap:wrap}
+nav.top a{color:var(--ink-soft);text-decoration:none;font-size:13px;font-weight:600}
+nav.top a:hover{color:var(--focus)}
+h1{font-size:24px;line-height:1.4;margin:28px 0 12px}
+h2{font-size:17px;margin:34px 0 10px;padding-top:6px;border-top:1px solid var(--line)}
+h2:first-of-type{border-top:none;padding-top:0}
+p{margin:0 0 14px;font-size:14.5px}
+ul,ol{margin:0 0 14px;padding-left:1.3em}
+li{margin-bottom:6px;font-size:14.5px}
+.lead{font-size:15.5px;color:var(--ink-soft)}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.cta{
+  display:inline-block;background:var(--focus);color:#fff;text-decoration:none;
+  font-weight:700;font-size:15px;padding:14px 22px;border-radius:9px;margin:8px 0 4px;
+}
+.cta:active{background:#17486a}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 22px}
+.badge{background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600}
+.qa dt{font-weight:700;font-size:14.5px;margin-top:16px}
+.qa dt::before{content:"Q. ";color:var(--focus)}
+.qa dd{margin:6px 0 0;color:var(--ink-soft);font-size:14px}
+.qa dd::before{content:"A. ";color:var(--ink-soft);font-weight:700}
+footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft)}
+footer a{color:var(--ink-soft)}
+.note{font-size:12.5px;color:var(--ink-soft);background:#fff;border:1px solid var(--line);
+  border-left:3px solid #C2822F;border-radius:6px;padding:11px 13px;margin:18px 0}
