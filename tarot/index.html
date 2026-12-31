@@ -1,0 +1,610 @@
+<title>あなたのタロット診断</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* Layout: one narrow column, three screens (top / question / result). Cards are physical objects painted in Tarot de Marseille woodcut colors and look the same in both themes. */
+:root{
+  --bg:#eef0fa; --surface:rgba(255,253,250,.88); --fg:#2a2440; --muted:#6d6785; --line:#d8d2ea;
+  --accent:#6b4fa1; --accent-fg:#fffdf7; --chip:#e7e1f5;
+  /* card stock (theme independent) */
+  --c-paper:#fbf6e9; --c-ink:#1d1a17; --c-red:#c8402a; --c-blue:#2b4c8f; --c-ochre:#e3a72a; --c-flesh:#f0c8a0; --c-green:#4f8a5b;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14161f; --surface:#1c1f2b; --fg:#ece8dd; --muted:#a19cab; --line:#30344a;
+  --accent:#b79ced; --accent-fg:#14161f; --chip:#262a3a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14161f; --surface:#1c1f2b; --fg:#ece8dd; --muted:#a19cab; --line:#30344a;
+  --accent:#b79ced; --accent-fg:#14161f; --chip:#262a3a; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:linear-gradient(180deg,#dfe6fb 0%,#efe9f8 34%,#fbf3ec 68%,#eef0fa 100%);background-attachment:fixed;color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.75;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 48px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.35}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* top */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;padding-top:8px}
+.hero h1{font-size:32px;font-weight:800;color:#3d2f66;text-shadow:0 1px 0 #fff8}
+.hero p{color:var(--muted);max-width:30em}
+.fan{display:flex;justify-content:center;height:205px;position:relative;width:100%}
+.fan .card{position:absolute;width:108px;top:10px;transform-origin:50% 120%}
+.fan .card:nth-child(1){transform:rotate(-14deg) translateX(-60px)}
+.fan .card:nth-child(2){transform:translateY(-6px);z-index:2}
+.fan .card:nth-child(3){transform:rotate(14deg) translateX(60px)}
+.btn{background:linear-gradient(135deg,#7a5cb0,#5a7fc4);box-shadow:0 6px 18px rgb(107 79 161 / .35);color:var(--accent-fg);border:0;border-radius:999px;padding:14px 34px;font-weight:700;font-size:16px;letter-spacing:.06em}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.meta span{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:12.5px;color:var(--muted)}
+
+/* card */
+.card{aspect-ratio:832/1472;max-width:100%;background:#f7f1e3;border:1.5px solid #c9a959;border-radius:12px;padding:0;overflow:hidden;box-shadow:0 10px 28px rgb(80 60 140 / .28)}
+.card img{display:block;width:100%;height:100%;object-fit:cover}
+.card.back{background:#1d2447}
+
+/* question */
+.qhead{display:flex;flex-direction:column;gap:10px}
+.prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .35s}
+.qnum{font-family:var(--f-display);font-size:14px;color:var(--accent);font-weight:700;letter-spacing:.08em}
+.qtext{font-size:22px;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--surface);color:var(--fg);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15.5px;transition:border-color .15s,transform .15s}
+.opt b{font-family:var(--f-display);color:var(--accent);min-width:1.2em}
+.opt:hover{border-color:var(--accent)}
+.opt:active{transform:scale(.98)}
+.back-link{align-self:flex-start;background:none;border:0;color:var(--muted);padding:4px 0;font-size:13.5px}
+
+/* result */
+.result{display:flex;flex-direction:column;gap:22px}
+.reveal{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.reveal .card{width:min(210px,62vw)}
+.flip{animation:flip .9s cubic-bezier(.3,.7,.3,1) both}
+@keyframes flip{from{transform:perspective(800px) rotateY(90deg) scale(.9)}to{transform:none}}
+.rname{font-size:32px;font-weight:800}
+.rnum{font-family:var(--f-display);color:var(--accent);font-weight:700;letter-spacing:.2em}
+.rcatch{font-size:16px;font-weight:500}
+.kw{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.kw span{border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:13px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 18px rgb(107 79 161 / .08);backdrop-filter:blur(4px);padding:18px;display:flex;flex-direction:column;gap:10px}
+.panel h3{font-size:17px;display:flex;gap:8px;align-items:baseline}
+.panel h3 small{font-family:var(--f-body);font-size:11px;letter-spacing:.16em;color:var(--muted);font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair>div{min-width:0}
+.mini{display:flex;gap:10px;align-items:center}
+.mini .card{width:46px;border-radius:5px;box-shadow:none;flex:none}
+.lucky{display:flex;align-items:center;gap:8px}
+.lucky i{width:16px;height:16px;border-radius:50%;border:1px solid var(--line);flex:none}
+.share{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.share a{text-align:center;text-decoration:none}
+.btn.x{background:var(--fg);color:var(--bg)}
+.ad{border:1.5px dashed var(--line);border-radius:10px;min-height:120px;display:grid;place-items:center;color:var(--muted);font-size:12px;letter-spacing:.12em}
+
+/* reading */
+.reading{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);padding-top:24px}
+.reading h2{font-size:20px}
+.reading p{color:var(--muted)}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
+.deck button,.deck .deckitem{background:none;border:0;padding:0;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--fg);font-size:11.5px;line-height:1.3}
+.deck .card{width:100%;border-radius:6px;box-shadow:0 3px 10px rgb(80 60 140 / .18)}
+.note{color:var(--muted);font-size:13.5px}
+.bform{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.dfields{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}
+.dfields label{display:flex;align-items:center;gap:6px;min-width:0}
+.dfields span{font-weight:700;flex:none}
+.bform input{font:inherit;font-size:20px;padding:12px 10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg);width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.bform input:focus{outline:none;border-color:var(--accent)}
+.panel.year{border:1.5px solid var(--accent)}
+.err{color:var(--accent);font-size:13.5px;font-weight:700}
+.calc{background:var(--chip);border-radius:10px;padding:12px 14px;color:var(--fg)!important;font-size:13.5px;font-variant-numeric:tabular-nums}
+.sub{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:start}
+.sub>div:last-child{min-width:0;display:flex;flex-direction:column;gap:6px}
+.sub .card{width:92px;border-radius:7px;box-shadow:0 4px 14px rgb(80 60 140 / .22)}
+.sub .tag{font-size:11px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.sub h4{font-family:var(--f-display);font-size:19px;margin:0;line-height:1.35}
+.sub .cc{font-weight:500}
+.trio{display:flex;justify-content:center;gap:10px}
+.trio>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);width:30%;max-width:110px}
+.trio .card{width:100%;border-radius:7px;box-shadow:0 6px 18px rgb(80 60 140 / .25)}
+.match{background:var(--accent);color:var(--accent-fg);border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:700}
+footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:8px}
+@media (prefers-reduced-motion:reduce){.flip{animation:none}.prog i{transition:none}}
+</style>
+
+<div class="wrap">
+  <section id="top" class="hero">
+    <div class="fan" aria-hidden="true">
+      <div class="card back" id="back1"></div>
+      <div class="card" id="fan2"></div>
+      <div class="card back" id="back3"></div>
+    </div>
+    <p class="eyebrow">MAJOR ARCANA 22</p>
+    <h1>あなたにピッタリの<br>タロットカードは？</h1>
+    <p>12の質問と生年月日から、あなたの<b>本質</b>・<b>人物像</b>・<b>生まれ持ったカード</b>の3枚と、<b>2027年の運勢</b>を導きます。</p>
+    <div class="meta"><span>全12問</span><span>約2分</span><span>登録不要</span><span>2027年の運勢つき</span></div>
+    <button class="btn" id="startBtn">診断をはじめる</button>
+  </section>
+
+  <section id="quiz" hidden>
+    <div class="qhead">
+      <div class="prog"><i id="progBar"></i></div>
+      <button class="back-link" id="prevBtn">← ひとつ前へ</button>
+      <p class="qnum" id="qNum"></p>
+      <h2 class="qtext" id="qText"></h2>
+    </div>
+    <div class="opts" id="opts" style="margin-top:18px"></div>
+  </section>
+
+  <section id="birth" hidden>
+    <div class="qhead">
+      <div class="prog"><i style="width:100%"></i></div>
+      <p class="qnum">LAST</p>
+      <h2 class="qtext">最後に、生年月日を入力してください</h2>
+      <p class="note">生年月日から、あなたが生まれ持った「誕生カード」と「2027年のカード」を計算します。入力した日付はこの画面の中だけで使い、保存や送信はしません。</p>
+    </div>
+    <div class="bform">
+      <span class="eyebrow">生年月日</span>
+      <div class="dfields">
+        <label><input type="text" id="by" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1995" autocomplete="bday-year" aria-label="年"><span>年</span></label>
+        <label><input type="text" id="bm" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="8" autocomplete="bday-month" aria-label="月"><span>月</span></label>
+        <label><input type="text" id="bd" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="21" autocomplete="bday-day" aria-label="日"><span>日</span></label>
+      </div>
+      <p class="err" id="bErr" hidden></p>
+      <button class="btn" id="bdayBtn">結果を見る</button>
+      <button class="back-link" id="skipBtn" style="align-self:center">誕生日を入れずに結果を見る</button>
+    </div>
+  </section>
+
+  <section id="result" class="result" hidden></section>
+
+  <section class="reading" id="reading">
+    <h2>大アルカナとは</h2>
+    <p>タロットは78枚のカードからなり、そのうち0番「愚者」から21番「世界」までの22枚を大アルカナと呼びます。愚者が旅に出て、さまざまな出会いと試練を経て世界にたどり着く、ひとつの物語として読むこともできます。この診断では、あなたの考え方や価値観に最も近い1枚を選びます。</p>
+    <h2>大アルカナ22枚</h2>
+    <div class="deck" id="deck"></div>
+    <h2>宮廷カードとは</h2>
+    <p>78枚のうち残りの56枚は小アルカナと呼ばれ、ワンド(火・情熱)、カップ(水・感情)、ソード(風・知性)、ペンタクル(地・現実)の4つのスートに分かれます。その中のペイジ・ナイト・クイーン・キングの16枚は宮廷カードと呼ばれ、昔から「人物」をあらわすカードとして読まれてきました。この診断では、あなたの人柄や人との関わり方をあらわす1枚として使います。</p>
+    <div class="deck" id="courtDeck"></div>
+    <h2>誕生カードの出し方</h2>
+    <p>生まれた年・月・日を足し、出た数の各桁をさらに足していきます。21以下になった数が、あなたの誕生カードの番号です(22になった場合は0番の愚者)。</p>
+    <p class="calc">例：1995年8月21日生まれ<br>1995＋8＋21＝2024 → 2＋0＋2＋4＝8<br>→ 誕生カードは「VIII 力」</p>
+    <h2>2027年のカードの出し方</h2>
+    <p>生まれた月と日に、その年の数字(2027)を足して、誕生カードと同じように各桁を足していきます。毎年変わるカードで、その1年のテーマをあらわします。</p>
+    <p class="calc">例：8月21日生まれ<br>8＋21＋2027＝2056 → 2＋0＋5＋6＝13<br>→ 2027年のカードは「XIII 死神」(生まれ変わる、再生の年)</p>
+  </section>
+
+  <footer>
+    <span>本診断は娯楽を目的としたものです。</span>
+    <span>お問い合わせ：X @webapp2026</span>
+    <span>© 2026 webapp2026</span>
+  </footer>
+</div>
+
+<script>
+const R=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
+const CARDS=[
+{n:"愚者",en:"THE FOOL",c:"恐れ知らずの自由な旅人",kw:["自由","冒険","無邪気"],
+ d:"先のことを決めすぎず、心が動いた方向へ迷わず踏み出せる人。型にはまらない発想と身軽さで、周りに新しい風を運びます。失敗さえも楽しい経験に変えられるのがあなたの強みです。",
+ s:"行動力と好奇心。初めての場所や人にもすぐなじめる。",w:"計画が後回しになりがち。大事な場面では一呼吸おいて。",a:"気になっていたことを、今週ひとつだけ始めてみて。",m:1,col:["山吹色","#e3a72a"]},
+{n:"魔術師",en:"THE MAGICIAN",c:"アイデアを形にするクリエイター",kw:["創造","才能","はじまり"],
+ d:"頭の中のひらめきを、実際に動くものへ変えていける人。手元にある道具や人脈を組み合わせるのが上手で、ゼロから何かを生み出す場面で輝きます。",
+ s:"器用さと発想力。人を惹きつける話し方ができる。",w:"多くに手を出して散らかりやすい。優先順位を決めて。",a:"温めているアイデアを、誰かに一度話してみて。",m:21,col:["朱色","#c8402a"]},
+{n:"女教皇",en:"THE HIGH PRIESTESS",c:"静かな知性をもつ観察者",kw:["直観","知性","神秘"],
+ d:"多くを語らなくても、物事の本質を見抜いている人。ひとりで考える時間を大切にし、そこで得た深い理解が周りからの信頼につながっています。",
+ s:"洞察力と落ち着き。秘密を守れる誠実さ。",w:"考えを胸にしまいすぎる。たまには言葉にして。",a:"本を1冊、最後までじっくり読む時間をつくって。",m:9,col:["藍色","#2b4c8f"]},
+{n:"女帝",en:"THE EMPRESS",c:"豊かさで人を包む存在",kw:["愛情","豊かさ","美"],
+ d:"そばにいるだけで周りがほっとする、あたたかな人。おいしいもの、きれいなもの、心地よい空間を楽しむ才能があり、その豊かさを惜しみなく人に分けられます。",
+ s:"包容力と美的センス。人を育てるのが上手。",w:"人に尽くしすぎて疲れることも。自分も甘やかして。",a:"季節の花や食べ物で、自分をもてなしてみて。",m:4,col:["若草色","#4f8a5b"]},
+{n:"皇帝",en:"THE EMPEROR",c:"責任を背負う頼れるリーダー",kw:["統率","安定","意志"],
+ d:"目標を決めたら、仕組みを整えて最後までやり抜く人。困った時に真っ先に頼られる存在で、あなたがいることでチームに安心感が生まれます。",
+ s:"決断力と実行力。約束を必ず守る。",w:"自分にも人にも厳しくなりがち。肩の力を抜いて。",a:"任せられることは、思い切って人に任せてみて。",m:3,col:["深紅","#a32a1c"]},
+{n:"教皇",en:"THE HIEROPHANT",c:"人を導く誠実な相談役",kw:["信頼","伝統","教え"],
+ d:"筋の通った考え方と思いやりで、人から相談を受けることが多い人。経験から学んだことを分かりやすく伝え、周りの成長を支えるのが得意です。",
+ s:"誠実さと面倒見のよさ。礼儀を大切にする。",w:"正しさにこだわりすぎることも。違う考えも楽しんで。",a:"久しぶりの人に連絡をとってみて。",m:14,col:["橙色","#d9752b"]},
+{n:"恋人",en:"THE LOVERS",c:"心のつながりを大切にする人",kw:["絆","選択","調和"],
+ d:"人との出会いやつながりから大きな力をもらえる人。自分の気持ちに正直に選ぶことで道がひらけます。明るい雰囲気で、自然と人が集まってきます。",
+ s:"共感力と社交性。場をなごませる。",w:"人に合わせて迷いやすい。自分の本音を優先して。",a:"「好き」を基準にひとつ選んでみて。",m:19,col:["桃色","#e48a8a"]},
+{n:"戦車",en:"THE CHARIOT",c:"目標へ一直線に進む挑戦者",kw:["前進","勝利","情熱"],
+ d:"やると決めたら、多少の障害は勢いで乗り越えていく人。負けず嫌いな情熱がエンジンになり、周りもその熱に引っぱられて動き出します。",
+ s:"推進力と集中力。プレッシャーに強い。",w:"急ぎすぎて周りを置いていくことも。振り返る時間を。",a:"小さな目標を決めて、期限つきで達成してみて。",m:8,col:["朱色","#c8402a"]},
+{n:"力",en:"STRENGTH",c:"やわらかな強さをもつ人",kw:["忍耐","勇気","優しさ"],
+ d:"力でねじ伏せるのではなく、優しさと粘り強さで物事を動かせる人。感情の波もうまく乗りこなし、困難な状況でも落ち着いて向き合えます。",
+ s:"芯の強さと穏やかさ。人の心を開くのが上手。",w:"我慢をため込みやすい。弱音を吐ける場所を持って。",a:"体を動かして、心と体の調子を整えて。",m:7,col:["黄金色","#d4a020"]},
+{n:"隠者",en:"THE HERMIT",c:"自分の道を探求する人",kw:["探求","内省","知恵"],
+ d:"流行や人の目より、自分が納得できるかを大切にする人。ひとりの時間に深く考え、自分なりの答えを見つけ出します。その知恵が、迷っている人の灯りになります。",
+ s:"集中力と思慮深さ。ブレない価値観。",w:"ひとりで抱えすぎることも。たまには頼って。",a:"静かな場所で、考えを紙に書き出してみて。",m:2,col:["灰青色","#5b6b85"]},
+{n:"運命の輪",en:"WHEEL OF FORTUNE",c:"流れに乗るのが上手な人",kw:["チャンス","転機","変化"],
+ d:"タイミングをつかむ嗅覚がある人。状況が変わっても柔軟に対応し、偶然の出会いや出来事を幸運に変えていきます。人生の転機に強いタイプです。",
+ s:"柔軟さと運の強さ。切り替えが早い。",w:"流れ任せになりすぎることも。軸もひとつ持って。",a:"誘いには「はい」と答えてみて。",m:17,col:["空色","#5a8fc8"]},
+{n:"正義",en:"JUSTICE",c:"公平さを大切にする判断者",kw:["公正","バランス","誠実"],
+ d:"感情に流されず、物事を冷静に見て公平に判断できる人。筋道を立てて考えるので、周りから意見を求められることも多いはず。うそのない誠実さが信頼の土台です。",
+ s:"判断力と論理性。ぶれない誠実さ。",w:"白黒をつけすぎることも。あいまいさも受け入れて。",a:"迷っていることの良い点と悪い点を書き出して。",m:20,col:["群青色","#2b4c8f"]},
+{n:"吊るされた男",en:"THE HANGED MAN",c:"視点を変えて答えを見つける人",kw:["発想転換","受容","忍耐"],
+ d:"思うように進まない時期にも、見方を変えて意味を見出せる人。あえて立ち止まることで、人が気づかない答えにたどり着きます。独特の視点があなたの魅力です。",
+ s:"柔軟な視点と忍耐力。人の立場で考えられる。",w:"自分を犠牲にしすぎることも。断る勇気も大切。",a:"いつもと違う道や順番で過ごしてみて。",m:10,col:["水色","#6fb3c8"]},
+{n:"死神",en:"DEATH",c:"終わりから新しく始める人",kw:["再生","変容","区切り"],
+ d:"古いものを手放し、新しい自分に生まれ変わる力をもつ人。怖いカードと思われがちですが、本当の意味は「終わりと始まり」。思い切った区切りが次の扉をひらきます。",
+ s:"潔さと変化への強さ。執着しない。",w:"一気に手放しすぎることも。大切なものは見極めて。",a:"使っていないものを3つ手放してみて。",m:20,col:["漆黒","#1d1a17"]},
+{n:"節制",en:"TEMPERANCE",c:"バランスをとる調和の人",kw:["調和","節度","癒し"],
+ d:"対立するものの間に立ち、ちょうどいい落としどころを見つけられる人。焦らず少しずつ整えていく力があり、あなたがいると場の空気がやわらぎます。",
+ s:"調整力と穏やかさ。続ける力がある。",w:"本音を飲み込みがち。自分の希望も伝えて。",a:"睡眠と食事のリズムを整えてみて。",m:5,col:["青磁色","#7fb5a8"]},
+{n:"悪魔",en:"THE DEVIL",c:"欲望に正直な情熱家",kw:["情熱","魅力","執着"],
+ d:"好きなものへの熱量がとびきり強い人。欲しいものに正直で、その一途さが人を惹きつける魅力になっています。のめり込む力は、才能を磨く原動力にもなります。",
+ s:"集中力と色気のある魅力。とことん追求する。",w:"ハマりすぎてバランスを崩すことも。休む日を決めて。",a:"本当に欲しいものを1つだけ選んでみて。",m:6,col:["葡萄色","#6a2a4a"]},
+{n:"塔",en:"THE TOWER",c:"常識をくつがえす革命家",kw:["衝撃","覚醒","解放"],
+ d:"古い常識や行き詰まりを、一気にくつがえすエネルギーをもつ人。予想外の出来事にも動じず、そこから本当に大切なものを見つけ出します。",
+ s:"突破力とひらめき。変化を恐れない。",w:"勢いで壊しすぎることも。言葉は少しやわらかく。",a:"いつも当たり前にしていることを1つ疑ってみて。",m:19,col:["雷光色","#e3c42a"]},
+{n:"星",en:"THE STAR",c:"希望を照らす人",kw:["希望","理想","ひらめき"],
+ d:"どんな時も未来に希望を持ち続けられる人。素直な心と理想を描く力で、周りの人にも前向きな気持ちを分けてあげられます。夢を語る姿が魅力的です。",
+ s:"純粋さと想像力。人を励ますのが上手。",w:"理想が高すぎて疲れることも。小さな一歩を大切に。",a:"夜空を見上げて、叶えたいことを1つ決めて。",m:21,col:["瑠璃色","#3a6ab8"]},
+{n:"月",en:"THE MOON",c:"豊かな感性をもつ夢想家",kw:["感受性","想像","直感"],
+ d:"言葉にできない気配や空気を感じとれる、繊細な感性の持ち主。想像力が豊かで、アートや物語の世界と相性抜群です。不安も感受性の深さの裏返しです。",
+ s:"感性と直感力。人の気持ちに敏感。",w:"考えすぎて不安になりやすい。事実と想像を分けて。",a:"心に浮かんだイメージを、絵や文章に残してみて。",m:2,col:["月白色","#c8cfe0"]},
+{n:"太陽",en:"THE SUN",c:"まわりを明るく照らす人",kw:["喜び","成功","活力"],
+ d:"明るさと素直さで、その場をパッと照らす人。楽しむことが得意で、あなたの笑顔に元気をもらっている人がたくさんいます。物事を良い方向へ導く力があります。",
+ s:"ポジティブさと行動力。人気者。",w:"弱みを見せにくいことも。素直に甘えてOK。",a:"朝の光を浴びて、好きなことから1日を始めて。",m:0,col:["向日葵色","#f0b82a"]},
+{n:"審判",en:"JUDGEMENT",c:"目覚めて再び立ち上がる人",kw:["復活","決断","覚醒"],
+ d:"過去の経験をしっかり受け止め、もう一度立ち上がる力をもつ人。ここぞという時の決断力があり、あきらめかけたことを再び輝かせることができます。",
+ s:"再起力と決断力。本当にやりたいことに気づける。",w:"過去を振り返りすぎることも。今に目を向けて。",a:"昔あきらめたことを、もう一度思い出してみて。",m:12,col:["暁色","#e07a5a"]},
+{n:"世界",en:"THE WORLD",c:"すべてを調和させる完成の人",kw:["完成","達成","調和"],
+ d:"広い視野で物事をとらえ、いろいろな人や考えをまとめあげられる人。ひとつの旅をやり遂げる力があり、どこにいても自分らしくいられます。",
+ s:"全体を見る力と達成力。どこでもなじめる。",w:"満足して立ち止まることも。次の旅も描いて。",a:"これまで達成したことを振り返ってみて。",m:1,col:["翡翠色","#3f8a6a"]}
+];
+// why the compatible card suits each card (index = your card)
+const PAIR=[
+"思いつきで飛び出すあなたに、アイデアを形にする力をくれる相手。一緒にいると冒険がちゃんと実を結びます。",
+"次々と生まれるあなたのアイデアを、大きな視野でまとめてくれる相手。始める力と仕上げる力の名コンビです。",
+"言葉にしなくても分かり合える、静かな知性の持ち主どうし。一緒にいて疲れない関係です。",
+"あなたの包容力と、相手の頼もしさが支え合う関係。安心できる居場所を一緒につくれます。",
+"がんばりすぎるあなたを、あたたかく包んでくれる相手。肩の力を抜ける貴重な存在です。",
+"人を支えるあなたを、穏やかに支え返してくれる相手。信頼を少しずつ積み重ねていける関係です。",
+"一緒にいるだけで笑顔が増える、明るいエネルギーどうし。楽しいことを分かち合えます。",
+"突き進むあなたの勢いを、やわらかな強さで受け止めてくれる相手。暴走しそうな時のブレーキ役です。",
+"粘り強いあなたに、前へ進むきっかけをくれる相手。静と動のバランスが絶妙です。",
+"ひとりの時間を大切にする者どうし、距離感がちょうどいい関係。深い話ができる相手です。",
+"流れに乗るのが上手なあなたに、進む方向を照らしてくれる相手。チャンスが希望に変わります。",
+"公平なあなたと、決断力のある相手。ここぞという場面で頼り合える関係です。",
+"立ち止まって考えるあなたに、動き出すタイミングを運んでくれる相手です。",
+"区切りをつけるあなたと、もう一度立ち上がる相手。新しいスタートを一緒に切れる関係です。",
+"調和を大切にするあなたと、誠実な相手。おだやかで長続きする関係です。",
+"情熱的なあなたの気持ちに、まっすぐ応えてくれる相手。心から惹かれ合う関係です。",
+"大きな変化のあとも、明るく照らしてくれる相手。嵐のあとに晴れ間をくれる存在です。",
+"あなたの描く理想を、現実の形にまとめてくれる相手。夢を一緒に叶えられます。",
+"繊細なあなたの感性を、静かに理解してくれる相手。不安な時にそばにいてほしい存在です。",
+"明るいあなたと、自由な相手。一緒にいると毎日がちょっとした冒険になる、楽しいコンビです。",
+"決断が早いあなたに、違う視点を教えてくれる相手。視野がぐっと広がります。",
+"やり遂げる力のあるあなたに、新しい始まりをくれる相手。次の旅のきっかけになる存在です。"
+];
+// advice for the coming six months
+const HALF=[
+"新しい出会いや挑戦が多い半年になりそうです。迷ったら「面白そうな方」を選ぶのが正解。ただし契約やお金のことだけは、一度立ち止まって確認しましょう。",
+"温めてきたアイデアが形になりやすい時期です。小さくてもいいので、まず作って人に見せてみましょう。手を広げすぎず、一つに絞るほど成果が出ます。",
+"学びや資格の勉強に向いている半年です。直感が冴えるので、違和感をおぼえたら無理に進まないこと。信頼できる一人に本音を話すと、道がはっきりします。",
+"人とのつながりから豊かさが広がる時期です。料理やインテリアなど、暮らしを整えるほど運気が上がります。人に尽くした分、自分へのご褒美も忘れずに。",
+"責任ある役割を任されやすい半年です。計画を立てて進めれば、しっかり結果がついてきます。一人で抱えず、仲間に任せることで余裕が生まれます。",
+"人から頼られ、相談を受けることが増えそうです。あなたの経験が誰かの助けになる時期。昔からの縁や恩師とのつながりも大切にしましょう。",
+"人間関係で大切な選択をする場面がありそうです。周りの意見より、自分の「好き」を基準に選ぶと後悔しません。新しい出会いにも恵まれる時期です。",
+"目標に向かって一気に進める半年です。勝負どころでは迷わず前に出ましょう。勢いがつきすぎたら、周りがついてきているか時々振り返って。",
+"粘り強さが実を結ぶ時期です。すぐに結果が出なくても、続けてきたことが評価されます。疲れをため込まないよう、休む日を意識してつくって。",
+"自分と向き合い、これからの方向を考えるのにぴったりの半年です。一人旅や読書から大事なヒントが得られそう。焦って答えを出さなくて大丈夫です。",
+"思いがけないチャンスが巡ってくる時期です。誘いや声かけには前向きに乗ってみましょう。変化を楽しむ人ほど、運の流れをつかめます。",
+"物事をはっきりさせる場面が増えそうです。冷静に判断すれば、納得のいく結果がついてきます。書類や約束事はていねいに確認しておくと安心です。",
+"思うように進まないと感じたら、見方を変えるタイミング。いつもと違うやり方を試すと突破口が見つかります。今は準備の時期と考えてOKです。",
+"古いものを手放し、新しい流れに入れ替わる半年です。終わることを怖がらなくて大丈夫。空いた場所に、次のチャンスが入ってきます。",
+"心と体のバランスを整えるほど、すべてがうまく回る時期です。睡眠・食事・人付き合いを「ちょうどいい」に保ちましょう。焦らず続けることが成果につながります。",
+"好きなことへの情熱が高まる半年です。のめり込む力が才能を大きく伸ばします。ただし使いすぎ・夜ふかしには注意。休む日を決めておくと安心です。",
+"予想外の出来事がありそうですが、それは新しい自分に生まれ変わるきっかけ。古いやり方にこだわらず、変化を受け入れるほど道がひらけます。",
+"理想や夢に向けて動き出すのにぴったりの時期です。叶えたいことを紙に書くと、実現に近づきます。素直な気持ちが、応援してくれる人を引き寄せます。",
+"感性が冴えて、ひらめきが浮かびやすい半年です。不安も大きくなりやすいので、事実と想像を分けて考えて。創作活動には最高の時期です。",
+"何をやってもうまく回りやすい、明るい半年です。やりたいことは遠慮せずに挑戦しましょう。人に喜びを分けるほど、さらに運気が上がります。",
+"過去にあきらめたことに再挑戦するチャンスです。昔の縁が復活することもありそう。大事な決断を迫られたら、自分の本心に従って。",
+"ひとつのことをやり遂げ、達成感を味わえる半年です。区切りがついたら、次の目標を描き始めましょう。旅行や新しい環境が、次のステージへの扉になります。"
+];
+function halfLabel(){const d=new Date(),e=new Date(d.getFullYear(),d.getMonth()+5,1);return `${d.getFullYear()}年${d.getMonth()+1}月〜${e.getFullYear()!==d.getFullYear()?e.getFullYear()+"年":""}${e.getMonth()+1}月`}
+
+// option: [text, major cards, suit(0ワンド 1カップ 2ソード 3ペンタクル | null), rank(0ペイジ 1ナイト 2クイーン 3キング | null)]
+const QS=[
+{q:"理想の休日の過ごし方は？",o:[["思い立って遠くへ出かける",[0,7,19],0,1],["家で読書や考えごと",[9,2,18],2,null],["友人や家族とにぎやかに",[3,6,19],1,2],["新しい趣味やスキルを磨く",[1,8,14],3,0]]},
+{q:"グループの中でのあなたの役割は？",o:[["まとめ役・リーダー",[4,7],0,3],["アイデアを出す人",[1,0,10],0,1],["聞き役・相談役",[5,14,2],1,2],["一歩引いて全体を見る",[9,11,12],2,3]]},
+{q:"大事な決断をするとき、どうする？",o:[["直感でパッと決める",[0,18,10],0,1],["筋道を立てて考える",[11,4,9],2,3],["信頼できる人に相談する",[5,6],1,0],["時間をかけて流れを待つ",[12,14,20],3,2]]},
+{q:"心惹かれる景色は？",o:[["朝日が昇る海",[19,17],0,null],["静かな月夜の湖",[18,2],1,null],["雷が鳴る嵐の空",[16,13,15],2,null],["花畑と青い空",[3,21,6],3,null]]},
+{q:"よく言われる性格は？",o:[["情熱的",[7,8,15],0,1],["優しい",[3,14,17],1,2],["冷静",[11,2,9],2,3],["自由人",[0,10,21],0,0]]},
+{q:"いま一番ほしいものは？",o:[["変化・リセット",[13,16,20],2,1],["安定・安心",[4,5,14],3,3],["愛・つながり",[6,3,15],1,2],["夢・希望",[17,19,1],0,0]]},
+{q:"苦手なことは？",o:[["ルールに縛られること",[0,16,7],0,1],["予定外の出来事",[4,11],3,3],["ひとりの時間がないこと",[9,2,18],2,0],["ずっと我慢し続けること",[15,19],1,1]]},
+{q:"困難にぶつかったら？",o:[["正面から突破する",[7,8,4],0,1],["発想を変えてみる",[1,12,10],2,0],["一度リセットしてやり直す",[13,16,20],2,1],["焦らず耐えて待つ",[14,9,5],3,2]]},
+{q:"好きな色は？",o:[["赤",[7,15,8],0,null],["青",[2,11,17],1,null],["金・黄色",[19,1,21],3,null],["黒・紫",[13,18,20],2,null]]},
+{q:"あなたの人生のテーマは？",o:[["自分らしく自由に",[0,21,17],0,0],["誰かを支える",[3,5,14],1,2],["真実を見きわめる",[11,9,20],2,3],["運命を信じて楽しむ",[10,6,12],1,0]]},
+{q:"新しいことへの関わり方は？",w:2,o:[["まずは見て学びたい",[],null,0],["とにかく動いてみたい",[],null,1],["じっくり受け止めて育てたい",[],null,2],["方針を決めて引っぱりたい",[],null,3]]},
+{q:"いちばん大切にしたいものは？",w:2,o:[["情熱・やる気",[],0,null],["気持ち・思いやり",[],1,null],["考え・ことば",[],2,null],["お金・暮らし",[],3,null]]}
+];
+// how often each card / suit / rank can score, used to balance results
+const freq=Array(22).fill(0),sfreq=[0,0,0,0],rfreq=[0,0,0,0];
+QS.forEach(q=>q.o.forEach(o=>{o[1].forEach(i=>freq[i]++);const w=q.w||1;if(o[2]!=null)sfreq[o[2]]+=w;if(o[3]!=null)rfreq[o[3]]+=w}));
+
+const SUITS=[{n:"ワンド",el:"火",col:"#c8402a"},{n:"カップ",el:"水",col:"#2b4c8f"},{n:"ソード",el:"風",col:"#5b6b85"},{n:"ペンタクル",el:"地",col:"#d4a020"}];
+const RANKS=[{n:"ペイジ",en:"PAGE"},{n:"ナイト",en:"KNIGHT"},{n:"クイーン",en:"QUEEN"},{n:"キング",en:"KING"}];
+const COURT=[
+{c:"好奇心いっぱいの挑戦者",d:"「面白そう」と思ったら、すぐに動き出せる素直な熱意の持ち主。新しい話題やチャンスを周りに運んでくる、ムードメーカー的な存在です。"},
+{c:"情熱で突き進む冒険家",d:"思い立ったら即行動。勢いで道を切りひらき、周りをどんどん巻き込んでいきます。少しせっかちなところも、熱さゆえの魅力です。"},
+{c:"太陽のように明るい人",d:"自信と温かさをあわせ持ち、そこにいるだけで場が明るくなる人。面倒見がよく、人を元気づけるのが得意です。"},
+{c:"ビジョンで人を動かすリーダー",d:"大きな目標を描き、仲間を巻き込んで形にしていく人。迷っている人の背中を押す、頼もしい存在です。"},
+{c:"感受性豊かなロマンチスト",d:"気持ちを素直に表現でき、日常の小さな幸せに気づける人。やわらかな雰囲気で、まわりの心をほどきます。"},
+{c:"思いやりあふれる理想家",d:"優しく誠実で、心を込めて人と向き合う人。気配りが細やかで、相手の喜ぶことを自然に選べます。"},
+{c:"深い共感力をもつ癒し手",d:"人の気持ちにそっと寄り添い、安心感を与える人。話を聞いてもらうだけで元気になれる、と言われるタイプです。"},
+{c:"感情を穏やかに受け止める大人",d:"冷静さと優しさを兼ね備えた、頼れる相談相手。どんな話も否定せず受け止める懐の深さがあります。"},
+{c:"鋭い観察眼をもつ情報通",d:"好奇心旺盛で、物事をよく見てよく調べる人。小さな変化にすぐ気づき、的確な情報を周りに届けます。"},
+{c:"頭の回転が速い切り込み役",d:"決めたら迷わず、スピードと論理で物事を進める人。議論の場では核心をズバッと突く存在です。"},
+{c:"凛とした知性の人",d:"はっきりと意見を言い、的確なアドバイスができる人。自立していて、自分の考えをしっかり持っています。"},
+{c:"公正な判断を下す知恵者",d:"論理と経験にもとづいて、ぶれない決断ができる人。みんなが納得できる答えを導き出します。"},
+{c:"コツコツ学ぶ努力家",d:"真面目に取り組み、着実に実力をつけていく人。地道な努力が、やがて大きな成果につながります。"},
+{c:"誠実で粘り強い実務家",d:"一歩ずつ確実に進み、任されたことは最後までやり遂げる人。その誠実さで厚い信頼を得ています。"},
+{c:"暮らしを豊かにする堅実な人",d:"現実的な感覚と面倒見のよさで、周りの生活を支える人。おいしいものや心地よい空間を作るのが上手です。"},
+{c:"豊かさを築く成功者",d:"安定と実りを生み出し、それを人に分け与えられる人。長い目で物事を見て、確かな結果を残します。"}
+];
+const courtName=k=>`${SUITS[k>>2].n}の${RANKS[k&3].n}`;
+
+/* ---------- card art (watercolor images in cards/) ---------- */
+const MAJOR_IMG=["major-00-fool","major-01-magician","major-02-high-priestess","major-03-empress","major-04-emperor","major-05-hierophant","major-06-lovers","major-07-chariot","major-08-strength","major-09-hermit","major-10-wheel-of-fortune","major-11-justice","major-12-hanged-man","major-13-death","major-14-temperance","major-15-devil","major-16-tower","major-17-star","major-18-moon","major-19-sun","major-20-judgement","major-21-world"];
+const COURT_IMG=["wands-page","wands-knight","wands-queen","wands-king","cups-page","cups-knight","cups-queen","cups-king","swords-page","swords-knight","swords-queen","swords-king","pentacles-page","pentacles-knight","pentacles-queen","pentacles-king"];
+const cardSrc=i=>"cards/"+MAJOR_IMG[i]+".webp";
+const courtSrc=k=>"cards/"+COURT_IMG[k]+".webp";
+function cardSVG(i){return `<img src="${cardSrc(i)}" alt="${R[i]} ${CARDS[i].n}" loading="lazy">`}
+function courtSVG(k){return `<img src="${courtSrc(k)}" alt="${courtName(k)}" loading="lazy">`}
+function backSVG(){return `<img src="cards/card-back.webp" alt="" loading="lazy">`}
+
+/* ---------- birth card ---------- */
+const dsum=n=>String(n).split("").reduce((a,b)=>a+ +b,0);
+function birthCard(y,m,d){
+  const total=y+m+d;let n=dsum(total);const steps=[`${y}＋${m}＋${d}＝${total}`,`${String(total).split("").join("＋")}＝${n}`];
+  while(n>22){const nn=dsum(n);steps.push(`${String(n).split("").join("＋")}＝${nn}`);n=nn}
+  if(n===22){n=0;steps.push("22は0番として扱う")}
+  return {n,steps};
+}
+
+
+/* ---------- 2027 year card (birth month + day + 2027, reduced like the birth card) ---------- */
+const YEAR=2027;
+// [theme, overall, love & relationships, work & money, lucky months]
+const YEARS=[
+["身軽に飛び出す、はじまりの年","これまでの枠を飛び出し、まったく新しいことに挑戦できる1年です。予定どおりにいかないことも多いですが、その分だけ思いがけない出会いや発見があります。","新しい場所での出会いが期待できます。肩書きや条件より「一緒にいて楽しいか」で選ぶと正解です。","転職や副業など、新しい働き方を試すのに向いています。お金は勢いで使いすぎないよう、上限を決めておきましょう。","4月・9月"],
+["アイデアを形にする、創造の年","温めてきたアイデアやスキルが、いよいよ形になる1年です。始めるなら年の前半がおすすめ。小さく作って人に見せることで、どんどん広がっていきます。","自分から話しかけることで関係が動きます。得意なことを見せると、自然と魅力が伝わります。","企画・発信・ものづくりで成果が出やすい年です。手に職をつける勉強への出費は、将来しっかり返ってきます。","1月・6月"],
+["内なる声に耳をすます、学びの年","表に出るより、じっくり学んで力をためる1年です。直感が冴えるので、迷ったときは最初に感じたことを信じましょう。秋以降に大きなヒントが届きそうです。","焦らずゆっくり距離を縮める恋が実ります。言葉にしない思いやりが、相手にちゃんと届いています。","資格の勉強や専門知識を深めるのに最適です。お金は堅実に。大きな買い物は一度寝かせてから決めましょう。","2月・11月"],
+["実りを受け取る、豊かさの年","これまで育ててきたものが実を結び、心もお財布も満たされやすい1年です。暮らしを整えるほど運気が上がるので、住まいや食事にこだわってみましょう。","愛情に恵まれる年です。結婚や同棲など、関係を一歩進める話が出てきそうです。","人を育てる立場で評価されます。収入アップも期待できますが、ご褒美の使いすぎには少しだけ注意。","3月・8月"],
+["土台を築く、安定の年","目標を決め、着実に積み上げることで大きな成果につながる1年です。計画を立てて進めるほど、ぶれない自信が身につきます。","信頼できる相手との関係が深まります。将来の話をしっかりできる相手を大切に。","リーダーや責任ある役割を任されやすい年です。貯金や資産づくりを始めるのにもぴったりです。","4月・10月"],
+["縁と教えに導かれる、絆の年","尊敬できる人や、昔からの縁があなたを助けてくれる1年です。人から相談されることも増え、あなた自身が誰かの支えになります。","紹介や身近なつながりから、誠実な出会いが期待できます。","先輩や上司から学ぶことが多く、組織の中で信頼を得られます。習い事への投資が吉です。","5月・12月"],
+["心が動くほうを選ぶ、選択の年","人生の分かれ道で、大切な選択をする1年になりそうです。条件や他人の意見より、自分の「好き」を基準に選ぶと後悔しません。","恋愛運が特に強い年です。新しい出会いにも、今の関係の深まりにも期待できます。","仲間やパートナーと組むことで仕事がうまく回ります。人付き合いのための出費は惜しまずに。","6月・7月"],
+["一気に駆け抜ける、前進の年","やると決めたことに向かって、スピードを上げて進める1年です。勝負どころでは迷わず前へ。行動した分だけ結果がついてきます。","自分からアプローチすることで恋が進みます。旅先での出会いにも期待できます。","目標達成や昇進のチャンスがある年です。移動や引っ越しなど、環境が大きく動くこともありそうです。","3月・7月"],
+["しなやかに続ける、力の年","すぐに結果が出なくても、粘り強く続けることで大きく実る1年です。感情に振り回されず、自分のペースを守ることが成功の鍵になります。","相手を思いやる優しさが、関係を強くします。ケンカもすぐに仲直りできる年です。","長く続けてきたことが評価されます。体が資本なので、健康への投資も大切にしましょう。","8月・11月"],
+["ひとりで深める、探求の年","人に合わせるより、自分と向き合う時間を大切にしたい1年です。一人旅や読書から、これからの生き方のヒントが見つかります。","焦って相手を探すより、自分を大切にすることで良い縁が近づきます。","専門性を磨くほど価値が上がる年です。お金は堅実に管理し、ムダな出費を見直すチャンスです。","9月・1月"],
+["流れが変わる、転機の年","思いがけないチャンスが巡ってくる、大きな転機の1年です。誘いや声かけには前向きに乗ってみましょう。変化を楽しむ人ほど運をつかめます。","偶然の出会いが運命の出会いになるかもしれません。いつもと違う場所に出かけてみて。","異動・転職・独立など、仕事の流れが大きく変わりそうです。臨時収入のチャンスもあります。","5月・10月"],
+["けじめをつける、公正の年","あいまいにしてきたことに、はっきり答えを出す1年です。冷静に判断すれば、納得のいく結果がついてきます。","お互いを対等に尊重できる関係が育ちます。結婚など正式な約束をするのにも向いています。","契約や手続きがうまく進む年です。書類はていねいに確認し、お金の管理を見直しましょう。","2月・9月"],
+["視点を変える、準備の年","思うように進まないと感じたら、それは見方を変えるタイミング。今は力をためる時期と考えて、じっくり準備を進めましょう。後半に流れが変わります。","相手の立場になって考えることで、関係がぐっと深まります。","一度立ち止まって働き方を見直すのに良い年です。大きな出費や投資は慎重に。","7月・12月"],
+["生まれ変わる、再生の年","古いものを手放し、新しい自分に生まれ変わる1年です。終わりは次の始まり。思い切った区切りが、新しい扉をひらきます。","終わる縁と始まる縁がありそうです。過去にとらわれず、前を向くほど良い出会いが訪れます。","仕事のやり方を根本から変えるチャンスです。不要な契約や固定費を整理すると、お金の流れが良くなります。","1月・10月"],
+["ちょうどいいを整える、調和の年","心と体、仕事と遊び、すべてのバランスを整えることで運気が上がる1年です。無理をせず、続けられるペースを見つけましょう。","穏やかで長続きする関係が育ちます。違う価値観の相手とも上手に歩み寄れます。","チームの調整役として力を発揮します。毎月の積立など、コツコツ型の貯金が向いています。","4月・11月"],
+["情熱を解き放つ、魅力の年","好きなことへの熱量が高まり、あなたの魅力が強く輝く1年です。のめり込む力が才能を伸ばします。ただし、夜ふかしや使いすぎには注意。","強く惹かれ合う出会いがありそうです。勢いだけで決めず、相手の誠実さも見きわめて。","好きなことが仕事やお金につながりやすい年です。欲しいものは、本当に必要か一度考えてから。","6月・12月"],
+["殻をやぶる、目覚めの年","予想外の出来事をきっかけに、新しい自分に目覚める1年です。古いやり方にこだわらず、変化を受け入れるほど道がひらけます。","価値観が大きく変わるような出会いがありそうです。","思い切った方向転換が成功につながります。お金は予備費を多めに用意しておくと安心です。","3月・8月"],
+["願いに向かう、希望の年","理想や夢に向かって動き出すのにぴったりの1年です。叶えたいことを書き出すと、実現への近道が見えてきます。素直な気持ちが応援を呼びます。","理想の相手に近づける年です。自分らしくいることが、いちばんの魅力になります。","夢につながる仕事に挑戦できそうです。発信やSNSでの活動が評価されやすい年です。","2月・7月"],
+["感性がひらく、想像の年","ひらめきと感受性が冴えわたる1年です。創作や表現の活動には最高の年。不安を感じたら、事実と想像を分けて考えましょう。","言葉にしない気持ちを感じとれる年です。不安なときは、思いきって相手に聞いてみて。","クリエイティブな仕事で力を発揮します。お金の話は口約束にせず、きちんと形に残しましょう。","5月・11月"],
+["明るく輝く、成功の年","何をやってもうまく回りやすい、とびきり明るい1年です。やりたいことは遠慮せず挑戦を。あなたの笑顔が周りに幸運を広げます。","楽しい恋が期待できます。オープンな気持ちでいると、自然と良い人が集まってきます。","努力が目に見える成果になり、評価や収入アップにつながります。人と分かち合うほど運気が上がります。","6月・8月"],
+["もう一度立ち上がる、復活の年","過去にあきらめたことに、もう一度挑戦するチャンスの1年です。昔の縁が復活したり、眠っていた才能が目を覚ましたりしそうです。","懐かしい人との再会が、新しい関係に発展するかもしれません。","以前の経験が思わぬ形で役立ちます。人生の大きな決断をするなら、自分の本心に従って。","1月・9月"],
+["ひとつの旅を終える、完成の年","これまでの努力が実を結び、大きな達成感を味わえる1年です。区切りがついたら、次の目標を描き始めましょう。旅行や新しい環境が次のステージへの扉です。","関係がひとつの完成形を迎えそうです。結婚や大切な約束にも良い年です。","プロジェクトの完成や目標達成が期待できます。海外や遠方とのご縁にも恵まれます。","3月・12月"]
+];
+function yearCard(m,d){
+  const total=m+d+YEAR;let n=dsum(total);const steps=[`${m}＋${d}＋${YEAR}＝${total}`,`${String(total).split("").join("＋")}＝${n}`];
+  while(n>22){const nn=dsum(n);steps.push(`${String(n).split("").join("＋")}＝${nn}`);n=nn}
+  if(n===22){n=0;steps.push("22は0番として扱う")}
+  return {n,steps};
+}
+
+/* ---------- flow ---------- */
+const $=id=>document.getElementById(id);
+let step=0,answers=[];
+function show(id){["top","quiz","birth","result"].forEach(s=>$(s).hidden=s!==id);window.scrollTo({top:0})}
+function renderQ(){
+  const q=QS[step];
+  $("qNum").textContent=`Q${step+1} / ${QS.length}`;
+  $("qText").textContent=q.q;
+  $("progBar").style.width=(step/QS.length*100)+"%";
+  $("prevBtn").hidden=step===0;
+  $("opts").innerHTML=q.o.map((o,i)=>`<button class="opt" id="opt${i}" data-i="${i}"><b>${"ABCD"[i]}</b><span>${o[0]}</span></button>`).join("");
+}
+$("opts").addEventListener("click",e=>{
+  const b=e.target.closest(".opt");if(!b)return;
+  answers[step]=+b.dataset.i;step++;
+  if(step<QS.length)renderQ();else show("birth");
+});
+$("prevBtn").onclick=()=>{if(step>0){step--;renderQ()}};
+const start=()=>{step=0;answers=[];renderQ();show("quiz")};
+$("startBtn").onclick=start;
+// numeric-only, full-width digits converted, auto-advance to next field
+const toHalf=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/\D/g,"");
+[["by","bm",4],["bm","bd",2],["bd",null,2]].forEach(([id,next,len])=>{
+  $(id).addEventListener("input",e=>{
+    const el=e.target;el.value=toHalf(el.value).slice(0,len);$("bErr").hidden=true;
+    const full=el.value.length===len||(id==="bm"&&+el.value>1)||(id==="bd"&&+el.value>3);
+    if(next&&full)$(next).focus();
+  });
+});
+$("bdayBtn").onclick=()=>{
+  const y=+$("by").value,m=+$("bm").value,d=+$("bd").value;
+  const dt=new Date(y,m-1,d);
+  const ok=y>=1900&&y<=2026&&dt.getFullYear()===y&&dt.getMonth()===m-1&&dt.getDate()===d;
+  if(!ok){$("bErr").textContent="正しい生年月日を入力してください(例：1995年8月21日)";$("bErr").hidden=false;return}
+  finish([y,m,d]);
+};
+$("skipBtn").onclick=()=>finish(null);
+window.show=show;
+
+function pick(scores,fr,seed){let best=0,bv=-1;scores.forEach((s,i)=>{const v=s/Math.sqrt(fr[i]||1)+((seed*(i+3))%97)/10000;if(v>bv){bv=v;best=i}});return best}
+function finish(bd){
+  const sc=Array(22).fill(0),ss=[0,0,0,0],rs=[0,0,0,0];
+  answers.forEach((a,qi)=>{const q=QS[qi],o=q.o[a],w=q.w||1;
+    o[1].forEach((ci,k)=>sc[ci]+=k===0?1.2:1);
+    if(o[2]!=null)ss[o[2]]+=w; if(o[3]!=null)rs[o[3]]+=w;});
+  const seed=answers.reduce((h,a,i)=>(h*31+a*7+i)%9973,17);
+  const major=pick(sc,freq,seed),court=pick(ss,sfreq,seed+1)*4+pick(rs,rfreq,seed+2);
+  showResult(major,court,bd);
+}
+let lastResult=null;
+function showResult(i,court=null,bd=null){
+  const c=CARDS[i],m=CARDS[c.m];
+  const b=bd?birthCard(bd[0],bd[1],bd[2]):null;
+  const yc=bd?yearCard(bd[1],bd[2]):null;
+  try{history.replaceState(null,"","#r"+i+(court!=null?"-"+court:""))}catch(e){}
+  let shareText=`私の本質カードは「${R[i]} ${c.n}」でした！\n${c.c}`;
+  if(court!=null)shareText+=`\n人物像は「${courtName(court)}」`;
+  if(b)shareText+=`\n誕生カードは「${R[b.n]} ${CARDS[b.n].n}」`;
+  if(yc)shareText+=`\n${YEAR}年のテーマは「${YEARS[yc.n][0]}」`;
+  shareText+=`\nhttps://webapp2026.com/tarot/r/${i}.html\n#あなたのタロット診断`;
+  lastResult={i,court,birth:b?b.n:null};
+  const trio=court!=null?`<div class="trio">
+      <div><div class="card">${cardSVG(i,1)}</div>本質</div>
+      <div><div class="card">${courtSVG(court)}</div>人物像</div>
+      ${b?`<div><div class="card">${cardSVG(b.n,1)}</div>誕生カード</div>`:""}
+    </div>`:"";
+  const courtPanel=court!=null?`<div class="panel">
+    <h3>あなたの人物像 <small>COURT CARD</small></h3>
+    <div class="sub"><div class="card">${courtSVG(court)}</div><div>
+      <span class="tag">${SUITS[court>>2].n}＝${SUITS[court>>2].el}のエレメント</span>
+      <h4>${courtName(court)}</h4><p class="cc">${COURT[court].c}</p><p>${COURT[court].d}</p></div></div></div>`:"";
+  const birthPanel=b?`<div class="panel">
+    <h3>生まれ持ったカード <small>BIRTH CARD</small></h3>
+    <div class="sub"><div class="card">${cardSVG(b.n,1)}</div><div>
+      <span class="tag">${R[b.n]} · ${CARDS[b.n].en}</span>
+      <h4>${CARDS[b.n].n}</h4><p class="cc">${CARDS[b.n].c}</p>
+      <p>${CARDS[b.n].d.split("。")[0]}。</p></div></div>
+    ${b.n===i?`<p class="match">質問から出たカードと誕生カードが同じ！生まれ持った性質を、そのまま素直に生かせている人です。</p>`:`<p>質問から出た「${c.n}」が今のあなた、「${CARDS[b.n].n}」が生まれ持った土台です。</p>`}
+    <p class="calc">${b.steps.join("<br>")}<br>→ ${R[b.n]} ${CARDS[b.n].n}</p></div>`:"";
+  $("result").innerHTML=`
+  <div class="reveal">
+    <p class="eyebrow">あなたの本質をあらわすカードは</p>
+    <div class="card flip">${cardSVG(i)}</div>
+    <p class="rnum">${R[i]} · ${c.en}</p>
+    <h2 class="rname">${c.n}</h2>
+    <p class="rcatch">${c.c}</p>
+    <div class="kw">${c.kw.map(k=>`<span>${k}</span>`).join("")}</div>
+  </div>
+  <div class="panel"><h3>あなたはこんな人 <small>CHARACTER</small></h3><p>${c.d}</p></div>
+  <div class="ad" aria-label="広告">広告スペース</div>
+  <div class="panel"><h3>強み <small>STRENGTH</small></h3><p>${c.s}</p>
+    <h3>気をつけたいこと <small>CAUTION</small></h3><p>${c.w}</p></div>
+  ${courtPanel}
+  ${birthPanel}
+  ${yc?`<div class="panel year">
+    <h3>${YEAR}年のあなたの運勢 <small>YEAR CARD</small></h3>
+    <div class="sub"><div class="card">${cardSVG(yc.n,1)}</div><div>
+      <span class="tag">${R[yc.n]} · ${CARDS[yc.n].n}</span>
+      <h4>${YEARS[yc.n][0]}</h4><p>${YEARS[yc.n][1]}</p></div></div>
+    <h3>恋愛・人間関係</h3><p>${YEARS[yc.n][2]}</p>
+    <h3>仕事・お金</h3><p>${YEARS[yc.n][3]}</p>
+    <p class="lucky"><b>幸運の月：</b>${YEARS[yc.n][4]}</p>
+    <p class="calc">${yc.steps.join("<br>")}<br>→ ${R[yc.n]} ${CARDS[yc.n].n}</p></div>`
+  :(court!=null?`<div class="panel"><h3>${YEAR}年のあなたの運勢 <small>YEAR CARD</small></h3><p>生年月日を入れると、${YEAR}年のテーマカードがわかります。</p><button class="btn ghost" onclick="show('birth')">生年月日を入れる</button></div>`:"")}
+  ${(courtPanel||birthPanel)?`<div class="ad" aria-label="広告">広告スペース</div>`:""}
+  <div class="panel"><h3>相性のいい相手 <small>PARTNER</small></h3>
+    <p class="note">この診断で「${m.n}」が出た人は、恋人・友人・仕事仲間として好相性です。</p>
+    <div class="sub"><div class="card">${cardSVG(c.m,1)}</div><div>
+      <span class="tag">${R[c.m]} · ${m.en}</span>
+      <h4>${m.n}タイプの人</h4><p class="cc">${m.c}</p><p>${PAIR[i]}</p>
+      <button class="back-link" style="color:var(--accent);font-weight:700" onclick="showResult(${c.m})">${m.n}の診断結果を見る →</button></div></div></div>
+  <div class="panel"><h3>これからの半年 <small>${halfLabel()}</small></h3><p>${HALF[i]}</p>
+    <h3>今日からできること</h3><p>${c.a}</p>
+    <div class="lucky"><i style="background:${c.col[1]}"></i><span>ラッキーカラー：${c.col[0]}</span></div></div>
+  ${trio}
+  <div class="share">
+    <button class="btn" id="shareImgBtn">カード画像つきでシェアする</button>
+    <button class="btn ghost" id="saveImgBtn">結果カード画像を保存する</button>
+    <a class="btn x" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener">結果をXでシェアする</a>
+    <button class="btn ghost" id="retryBtn">${court!=null?"もう一度診断する":"診断してみる"}</button>
+  </div>`;
+  $("saveImgBtn").onclick=saveResultImage;
+  $("shareImgBtn").onclick=()=>shareResultImage(shareText);
+  $("retryBtn").onclick=()=>{try{history.replaceState(null,"",location.pathname)}catch(e){}start()};
+  show("result");
+}
+
+/* ---------- save result card image (canvas) ---------- */
+function loadImg(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src})}
+async function buildResultCanvas(){
+  if(!lastResult)return;
+  const {i,court,birth}=lastResult;
+  const items=[{src:cardSrc(i),label:"本質"}];
+  if(court!=null)items.push({src:courtSrc(court),label:"人物像"});
+  if(birth!=null)items.push({src:cardSrc(birth),label:"誕生カード"});
+  const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;
+  const ctx=cv.getContext("2d");
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#dfe6fb");g.addColorStop(.45,"#efe9f8");g.addColorStop(1,"#fbf3ec");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#3d2f66";ctx.textAlign="center";
+  ctx.font="700 44px 'Shippori Mincho B1',serif";
+  ctx.fillText("あなたのタロット診断",W/2,92);
+  ctx.font="500 30px 'Zen Kaku Gothic New',sans-serif";ctx.fillStyle="#6d6785";
+  ctx.fillText(`本質カードは「${R[i]} ${CARDS[i].n}」`,W/2,148);
+  const imgs=await Promise.all(items.map(it=>loadImg(it.src)));
+  const gap=28,margin=56;
+  const cw=items.length===1?520:(W-margin*2-gap*(items.length-1))/items.length;
+  const ch=cw*1472/832;
+  const x0=(W-(cw*items.length+gap*(items.length-1)))/2,y0=190;
+  imgs.forEach((im,idx)=>{
+    const x=x0+idx*(cw+gap);
+    ctx.save();
+    ctx.shadowColor="rgba(80,60,140,.35)";ctx.shadowBlur=28;ctx.shadowOffsetY=10;
+    ctx.beginPath();ctx.roundRect(x,y0,cw,ch,18);ctx.fillStyle="#f7f1e3";ctx.fill();
+    ctx.restore();
+    ctx.save();ctx.beginPath();ctx.roundRect(x,y0,cw,ch,18);ctx.clip();
+    ctx.drawImage(im,x,y0,cw,ch);ctx.restore();
+    ctx.strokeStyle="#c9a959";ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(x,y0,cw,ch,18);ctx.stroke();
+    ctx.fillStyle="#3d2f66";ctx.font="700 30px 'Zen Kaku Gothic New',sans-serif";
+    ctx.fillText(items[idx].label,x+cw/2,y0+ch+52);
+  });
+  ctx.fillStyle="#2a2440";ctx.font="500 32px 'Zen Kaku Gothic New',sans-serif";
+  const catchLines=wrapText(ctx,CARDS[i].c,W-margin*2);
+  catchLines.slice(0,2).forEach((ln,idx)=>ctx.fillText(ln,W/2,y0+ch+118+idx*44));
+  ctx.fillStyle="#6d6785";ctx.font="500 28px 'Zen Kaku Gothic New',sans-serif";
+  ctx.fillText("webapp2026.com",W/2,H-48);
+  return cv;
+}
+async function saveResultImage(){
+  const cv=await buildResultCanvas();if(!cv)return;
+  const a=document.createElement("a");
+  a.download="tarot-result.png";
+  a.href=cv.toDataURL("image/png");
+  a.click();
+}
+async function shareResultImage(text){
+  const cv=await buildResultCanvas();if(!cv)return;
+  const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+  const file=new File([blob],"tarot-result.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text});return}catch(e){if(e.name==="AbortError")return}
+  }
+  const a=document.createElement("a");
+  a.download="tarot-result.png";a.href=URL.createObjectURL(blob);a.click();
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank");
+  alert("カード画像を保存しました。Xの投稿画面で画像を添付してください。");
+}
+function wrapText(ctx,text,maxW){
+  const lines=[];let line="";
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW&&line){lines.push(line);line=ch}else line+=ch;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+
+window.showResult=showResult;
+
+/* top fan + decks */
+$("back1").innerHTML=backSVG();$("back3").innerHTML=backSVG();$("fan2").innerHTML=cardSVG(17);
+$("deck").innerHTML=CARDS.map((c,i)=>`<button id="d${i}" onclick="showResult(${i})" aria-label="${c.n}の意味を見る"><div class="card">${cardSVG(i,1)}</div></button>`).join("");
+$("courtDeck").innerHTML=COURT.map((c,k)=>`<div class="deckitem" title="${courtName(k)}：${c.c}"><div class="card">${courtSVG(k)}</div></div>`).join("");
+const h=location.hash.match(/^#[rc](\d{1,2})(?:-(\d{1,2}))?$/);
+if(h&&+h[1]<22)showResult(+h[1],h[2]!=null&&+h[2]<16?+h[2]:null);
+</script>
