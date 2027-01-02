@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>クリオネの深海旅｜無料で遊べる癒し系の深海ゲーム</title>
+<meta name="description" content="クリオネになって、流氷の下から深海の底まで旅する無料のブラウザゲーム。眠っている生き物に光をわけて起こしながら進みます。登録不要、スマホの横画面で遊べます。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://webapp2026.com/clione/">
+<link rel="icon" type="image/png" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<meta property="og:site_name" content="クリオネの深海旅"><meta property="og:title" content="クリオネの深海旅"><meta property="og:description" content="クリオネになって、流氷の下から深海の底まで旅する無料のブラウザゲーム。眠っている生き物に光をわけて起こしながら進みます。">
+<meta property="og:type" content="website"><meta property="og:locale" content="ja_JP"><meta property="og:url" content="https://webapp2026.com/clione/">
+<meta property="og:image" content="https://webapp2026.com/clione/img/ogp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="暗い深海を泳ぐ、透きとおったクリオネ">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3570998701784696" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&display=swap">
+<script src="ads.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#05121f;--deep:#020912;--ink:#e6f1f6;--soft:#a9c0cc;--warm:#ffb98a}
+*{box-sizing:border-box;min-width:0;margin:0}html{scroll-behavior:smooth;background:var(--bg)}
+body{color:var(--ink);background:linear-gradient(#0b2f45,#07203a 22%,var(--bg) 48%,var(--deep) 82%);font:500 16px/1.85 "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.go,.num{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;font-weight:600;line-height:1.3}
+h2{word-break:auto-phrase;font-size:28px;margin-bottom:20px}h3{font-size:21px;color:var(--warm)}a{color:var(--warm);text-underline-offset:4px}
+section{max-width:960px;margin:0 auto;padding:56px 20px 0}
+.go{display:inline-flex;align-items:center;min-height:56px;padding:0 38px;border-radius:28px;background:var(--warm);color:#2b1408;font-size:20px;text-decoration:none}
+a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ad{max-width:728px;margin:72px auto 24px;padding:0 20px;min-height:0;text-align:center}.ad small{display:block;font-size:13px;color:var(--soft);margin-bottom:6px}.ad[hidden],.ad:has(ins[data-ad-status="unfilled"]){display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<style>
+#hero{position:relative;height:min(86svh,820px);min-height:540px;max-width:none;padding:0;overflow:hidden}#hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:49% 50%}#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#04121f8c,#04121f00 34%,#04121f00 48%,#062039 98%)}
+#hero div{position:absolute;z-index:1;left:0;right:0;bottom:22px;text-align:center;padding:0 20px}#hero h1{position:absolute;z-index:1;top:34px;left:0;right:0;text-align:center;font-size:clamp(36px,9.6vw,64px);letter-spacing:.08em;text-shadow:0 2px 18px #02101c}#hero p{margin:0 auto 18px;max-width:26em;text-shadow:0 1px 10px #02101c}#hero small{display:block;margin-top:12px;font-size:14px;color:#d3e3ea}
+</style>
+<section id="hero"><img src="img/hero.jpg" width="1650" height="1050" alt="暗い海の斜面のそばを泳ぐ、透きとおったクリオネ"><h1>クリオネの<br>深海旅</h1><div><p>流氷の下から、海の底まで。眠っている生き物に光をわけながら進む、静かな冒険です。</p><a class="go" href="play.html">旅に出る</a><small>無料・登録なし　スマホは横に持って遊びます</small></div></section>
+
+<style>#kiroku dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}#kiroku dt{font-size:14px;color:var(--soft)}#kiroku dd{margin:0}.num{font-size:clamp(26px,7vw,40px)}#kiroku p{margin-top:16px}</style>
+<section id="kiroku" hidden><h2>旅のきろく</h2><dl><div><dt>海の底に着いた</dt><dd class="num" id="rc"></dd></div><div><dt>起こした生き物</dt><dd class="num" id="rn"></dd></div><div><dt>いちばん早い旅</dt><dd class="num" id="rt"></dd></div></dl><p id="rm"></p></section>
+
+<style>#how ol{padding:0;list-style:none;display:grid;gap:18px}#how li b{display:block;font-size:18px;color:var(--warm)}@media(min-width:760px){#how ol{grid-template-columns:1fr 1fr;gap:22px 44px}}</style>
+<section id="how"><h2>遊び方は、泳ぐことと光をわけること</h2><ol>
+<li><b>指をすべらせて泳ぐ</b>画面に触れて、進みたい方向へ指を動かします。パソコンでは矢印キーかマウスで泳げます。</li>
+<li><b>食べて、光をたもつ</b>クリオネの体の光は少しずつ減ります。金色の光の粒や、小さな巻貝のミジンウキマイマイを食べると明るさが戻り、たくさんたまると体がきらきらと光りだします。</li>
+<li><b>眠っている生き物を起こす</b>近づくと「光をわける」ボタンが出ます。自分の光をわけると、生き物が目をさまします。</li>
+<li><b>起こした生き物が助けてくれる</b>クジラは背に乗せて運んでくれ、その間はまわりの光も自動で集まります。クダクラゲは光の道をつくり、チョウチンアンコウは海の底まで先を照らしてくれます。</li>
+<li><b>失敗はありません</b>光がなくなっても、少し眠って灯りのそばで目がさめるだけです。旅は自動で記録され、いつでも続きから始められます。</li>
+<li><b>海の底で待つもの</b>起こした仲間の数で、最後の場面が少し変わります。7種類の仲間を起こして、海の底へ向かってみてください。</li></ol></section>
+
+<!-- 広告1(遊び方の下)。ユニットIDは ads.js の slots.howto で設定 -->
+<div class="ad" data-slot="howto" hidden><small>広告</small></div>
+
+<style>#zukan article{display:grid;gap:12px;margin-bottom:40px}#zukan img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:6px;display:block}#zukan p+p{margin-top:8px;color:var(--soft);font-size:15px}@media(min-width:760px){#zukan article{grid-template-columns:5fr 6fr;gap:32px;align-items:center}#zukan article:nth-of-type(even) img{order:2}}#zukan>p{margin-bottom:28px}</style>
+<section id="zukan"><h2>旅で出会う、深海の生き物図鑑</h2><p>ゲームに出てくるのは、どれも実在する生き物です。画像はすべてゲームの画面です。</p><div id="list"></div></section>
+
+<!-- 広告2(図鑑の下)。ユニットIDは ads.js の slots.zukan で設定 -->
+<div class="ad" data-slot="zukan" hidden><small>広告</small></div>
+
+<style>#depth table{width:100%;border-collapse:collapse}#depth th,#depth td{text-align:left;vertical-align:top;padding:12px 0;border-top:1px solid #ffffff24}#depth th{width:7.6em;color:var(--warm);font-weight:600;padding-right:12px}#depth p{margin-bottom:14px}</style>
+<section id="depth"><h2>もぐるほど、光は消えていく</h2><p>一般に、水深200mより深い海を「深海」と呼びます。太陽の光は深くなるほど弱まり、赤い光から先に消えて、最後に青い光が残ります。ゲームの海の色も、この順番で暗くなります。</p><table><tr><th>0〜200m</th><td>光が届き、植物プランクトンが育つ明るい海。クリオネも、ふだんは比較的浅い冷たい海で暮らしています。</td></tr><tr><th>200〜1000m</th><td>かすかな青い光だけが届く、たそがれの海。体を光らせて身をかくしたり、仲間に合図を送ったりする生き物がふえます。</td></tr><tr><th>1000m〜</th><td>太陽の光が届かない、真っ暗な海。上の海から降ってくる「マリンスノー」が、生き物たちの大切な食べものになります。</td></tr></table><p style="margin-top:16px">このゲームの旅は、水深およそ1000mまで続きます。本物のクリオネがここまで旅をするわけではなく、物語としてお楽しみください。</p></section>
+
+<style>#faq details{border-top:1px solid #ffffff24}#faq summary{cursor:pointer;padding:14px 0;font-weight:700}#faq details p{padding-bottom:16px;color:var(--soft)}</style>
+<section id="faq"><h2>よくある質問</h2>
+<details><summary>お金はかかりますか？</summary><p>すべて無料で遊べます。会員登録やアプリのインストールもいりません。通信料はお客さまの負担になります。</p></details>
+<details><summary>どのくらいで終わりますか？</summary><p>まっすぐ進むと数分、生き物をさがしながらだと、もう少しゆっくり楽しめます。途中でやめても、続きから始められます。</p></details>
+<details><summary>画面が横向きになりません</summary><p>スマホの画面が縦向きに固定されていても、ゲームは横向きに表示されます。そのままスマホを横に持ってください。</p></details>
+<details><summary>動きが重いときは？</summary><p>自動で画質を下げて軽くします。それでも重いときは、ほかのアプリやタブを閉じてからお試しください。</p></details>
+<details><summary>記録が消えてしまいました</summary><p>記録はお使いのブラウザの中に保存しています。閲覧データを消したときや、別のブラウザで開いたときは引き継がれません。</p></details></section>
+
+<style>#last{text-align:center;padding-top:72px;padding-bottom:64px}#last p{margin-bottom:20px}footer{background:#01050b;padding:28px 20px 40px;text-align:center;font-size:15px}footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}footer a{padding:10px 0}</style>
+<section id="last"><p>海の底から、かすかな歌が聞こえます。</p><a class="go" href="play.html">旅に出る</a></section>
+<footer><nav><a href="privacy.html">プライバシーポリシー</a><a href="https://x.com/webapp2026">お問い合わせ（X @webapp2026）</a></nav><p>© 2026 クリオネの深海旅</p></footer>
+<script>{
+const A=[['clione','クリオネ','和名はハダカカメガイ。巻貝の仲間ですが、大人になると殻がなくなります。翼のように見えるのは「翼足」という足が変化した部分で、これを動かして水の中を飛ぶように泳ぎます。','北の冷たい海にすみ、北海道のオホーツク海では流氷の季節によく見られます。透けて見えるオレンジ色は内臓です。'],
+['lima','ミジンウキマイマイ','翼のような足で泳ぐ、とても小さな巻貝。クリオネの大切な食べものです。','クリオネはこの貝を見つけると、頭から「バッカルコーン」と呼ばれる6本の触手を出してつかまえます。ゲームで近づくと、その瞬間が見られます。'],
+['moon','ミズクラゲ','日本の海辺でもよく見られる、身近なクラゲ。かさに透ける4つの輪は、胃のまわりにある生殖腺です。','かさを開いたり閉じたりして泳ぎますが、多くの時間は流れにまかせて漂っています。'],
+['whale','マッコウクジラ','歯のあるクジラの中で、いちばん大きくなる種類。1000m〜もぐり、イカなどを食べます。','海の中で体を縦にして、じっと眠る姿が観察されています。ゲームの青い斜面でも、立ったまま眠っています。'],
+['comb','ウリクラゲ','名前はクラゲですが、毒の針をもつクラゲとは別の「有櫛動物」という仲間。8列に並んだくし板を波のように動かして泳ぎます。','虹色の輝きは自分で光っているのではなく、くし板に当たった光の反射。同じ仲間のクシクラゲを丸のみにすることもあります。'],
+['fish','ハダカイワシ','うろこがはがれやすく、裸のように見えることが名前の由来。イワシの仲間ではありません。','体に小さな発光器が並びます。昼は深い海にいて、夜になると食べものを求めて浅い海へのぼる種類が多く知られています。'],
+['siph','クダクラゲ','泳ぐ係、食べる係など、役割の違うたくさんの個虫がつながって、ひとつの生き物のように暮らします。','全長が40mを超えると見られるものも見つかっています。海辺で注意が必要なカツオノエボシも、この仲間です。'],
+['atolla','ムラサキカムリクラゲ','深い海にすむ赤いクラゲ。おそわれると、かさのまわりに青い光を走らせます。','この光は、敵をさらに大きな生き物に見つけさせる「防犯ベル」の役目をすると考えられています。'],
+['angler','チョウチンアンコウ','頭の先の明かりで獲物をさそう深海魚。光っているのは、明かりの中にすむ発光バクテリアです。','明かりを持つのはメスだけ。オスはメスよりずっと小さな体をしています。'],
+['lily','ウミユリ','花のように見えますが、ヒトデやウニの仲間の動物。腕を広げて、流れてくる小さな粒を食べます。','大昔の化石がたくさん見つかり「生きた化石」とも呼ばれます。長い茎をもつ種類は、今では深い海に暮らしています。']];
+document.getElementById('list').innerHTML=A.map(a=>`<article><img src="img/${a[0]}.jpg" width="900" height="600" loading="lazy" alt="ゲームに登場する${a[1]}"><div><h3>${a[1]}</h3><p>${a[2]}</p><p>${a[3]}</p></div></article>`).join('');
+let d=null;try{d=JSON.parse(localStorage.getItem('clione-journey-v2'))}catch(e){}
+const r=d&&d.rec;if(r){const t=(a,b)=>document.getElementById(a).textContent=b,s=r.t|0;t('rc',r.c+'回');t('rn',Math.max(0,r.n-1)+' / 7');t('rt',Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒');t('rm',r.n>=8?'仲間をみんな起こしました。海の底は、もう暗くありません。':'まだどこかで、だれかが眠っています。次の旅でさがしてみてください。');document.getElementById('kiroku').hidden=false;if(location.hash=='#kiroku')document.getElementById('kiroku').scrollIntoView()}
+}</script></body></html>

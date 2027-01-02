@@ -1,3 +1,10 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="生年月日と質問から、今日のあなたへのタロットカードとメッセージを占う無料診断。大アルカナ22枚と宮廷カード16枚の意味も読めて、結果カードは画像で保存できます。">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3570998701784696" crossorigin="anonymous"></script>
 <title>あなたのタロット診断</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
@@ -115,6 +122,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-off
 footer{font-size:12px;color:var(--muted);text-align:center;display:flex;flex-direction:column;gap:4px;padding-top:8px}
 @media (prefers-reduced-motion:reduce){.flip{animation:none}.prog i{transition:none}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <section id="top" class="hero">
@@ -490,7 +499,7 @@ function showResult(i,court=null,bd=null){
     <div class="kw">${c.kw.map(k=>`<span>${k}</span>`).join("")}</div>
   </div>
   <div class="panel"><h3>あなたはこんな人 <small>CHARACTER</small></h3><p>${c.d}</p></div>
-  <div class="ad" aria-label="広告">広告スペース</div>
+  
   <div class="panel"><h3>強み <small>STRENGTH</small></h3><p>${c.s}</p>
     <h3>気をつけたいこと <small>CAUTION</small></h3><p>${c.w}</p></div>
   ${courtPanel}
@@ -505,7 +514,7 @@ function showResult(i,court=null,bd=null){
     <p class="lucky"><b>幸運の月：</b>${YEARS[yc.n][4]}</p>
     <p class="calc">${yc.steps.join("<br>")}<br>→ ${R[yc.n]} ${CARDS[yc.n].n}</p></div>`
   :(court!=null?`<div class="panel"><h3>${YEAR}年のあなたの運勢 <small>YEAR CARD</small></h3><p>生年月日を入れると、${YEAR}年のテーマカードがわかります。</p><button class="btn ghost" onclick="show('birth')">生年月日を入れる</button></div>`:"")}
-  ${(courtPanel||birthPanel)?`<div class="ad" aria-label="広告">広告スペース</div>`:""}
+  ${(courtPanel||birthPanel)?``:""}
   <div class="panel"><h3>相性のいい相手 <small>PARTNER</small></h3>
     <p class="note">この診断で「${m.n}」が出た人は、恋人・友人・仕事仲間として好相性です。</p>
     <div class="sub"><div class="card">${cardSVG(c.m,1)}</div><div>
@@ -608,3 +617,5 @@ $("courtDeck").innerHTML=COURT.map((c,k)=>`<div class="deckitem" title="${courtN
 const h=location.hash.match(/^#[rc](\d{1,2})(?:-(\d{1,2}))?$/);
 if(h&&+h[1]<22)showResult(+h[1],h[2]!=null&&+h[2]<16?+h[2]:null);
 </script>
+</body>
+</html>
