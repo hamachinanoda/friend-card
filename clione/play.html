@@ -49,7 +49,7 @@ a{color:inherit}.go a{display:inline-flex;align-items:center;height:48px;padding
 const $=i=>document.getElementById(i),{sin,cos,PI,hypot,min,max,atan2,exp,floor,abs,sqrt,sign,random}=Math,T=2*PI;
 const cl=(x,a,b)=>x<a?a:x>b?b:x,mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const seed=n=>{let s=n;return()=>(s=(s*16807)%2147483647)/2147483647},R=seed(4242);
-const gl=$('cv').getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const gl=$('cv').getContext('webgl2',{antialias:true,alpha:false})||$('cv').getContext('webgl2');
 if(!gl){document.body.textContent='この端末では表示できませんでした。最新のChromeかSafariでお試しください。';throw 0}
 // 海底の高さ。シェーダ側と同じ式(yは下向き、1単位=0.5m)
 const F=X=>{const x=X<3280?X:3280+90*(1-Math.exp(-(X-3280)/90));return 95+.56*(x+42*sin(x*.0105))+10*sin(x*.031+1)+3*sin(x*.093)};
